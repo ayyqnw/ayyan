@@ -1,4 +1,4 @@
-/* Contact form: step by step. Opens the visitor's email app with a ready message. */
+/* Contact form: step by step. Opens the visitor's email app with a ready draft. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -172,15 +172,14 @@
     }
 
     /* ----- send, and show seen / reply ----- */
-    f.addEventListener("submit", async (e) => {
+    f.addEventListener("submit", (e) => {
       e.preventDefault();
       if (step < 5) return $("#wnext").click();
       for (let k = 0; k < 3; k++) { const m = check(k); if (m) { go(k, true); return warn(m); } }
       clr();
-      const url = "mailto:contact@ayyan.dev?subject=" + encodeURIComponent("Project enquiry from " + S.name.trim()) + "&body=" + encodeURIComponent(build().slice(0, 1800));
-      $("#cmailto").href = url; $("#cfallback").hidden = false;
-      st.textContent = "Your email app is opening. Press Send there to finish.";
-      location.href = url;
+      // Open a ready email draft
+      const url = "mailto:contact@ayyan.dev?subject=" + encodeURIComponent("Project enquiry from " + S.name.trim()) + "&body=" + encodeURIComponent(build().slice(0, 1800).replace(/\r?\n/g, "\r\n"));
+      window.ayMail(url);
     });
     $("#cagain").addEventListener("click", () => {
       S = blank(); $$("[data-k]", f).forEach((el) => { el.value = S[el.dataset.k] ?? ""; }); $("#cbud").value = ""; $("#csplit").dataset.ids = "";

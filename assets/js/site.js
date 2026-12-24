@@ -80,5 +80,22 @@ document.querySelector("[data-inquiry-form]")?.addEventListener("submit", (event
   );
   const status = document.querySelector("[data-form-status]");
   if (status) status.textContent = "Your email app should open with the message ready. If nothing opens, email contact@ayyan.dev directly.";
-  window.location.href = `mailto:contact@ayyan.dev?subject=${subject}&body=${body}`;
+  window.ayMail(`mailto:contact@ayyan.dev?subject=${subject}&body=${body}`);
+});
+
+// Email: phones open the default app, computers open a Gmail draft in a new tab
+window.ayMail = (url) => {
+  if (/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)) { location.href = url; return; }
+  const [path, query = ""] = url.slice(7).split("?");
+  const q = new URLSearchParams(query.replace(/\+/g, "%2B"));
+  const link = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(decodeURIComponent(path)) +
+    "&su=" + encodeURIComponent(q.get("subject") || "") + "&body=" + encodeURIComponent(q.get("body") || "");
+  const tab = window.open(link, "_blank");
+  if (tab) tab.opener = null; else location.href = link;
+};
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest('a[href^="mailto:"]');
+  if (!a || e.defaultPrevented) return;
+  e.preventDefault();
+  window.ayMail(a.getAttribute("href"));
 });
