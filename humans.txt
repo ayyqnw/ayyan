@@ -1,0 +1,8 @@
+/* TEAM */
+Developer & Designer: Ayyan
+Contact: contact@ayyan.dev
+From: Pakistan
+
+/* SITE */
+Standards: HTML, CSS, JavaScript
+Hosting: GitHub Pages
