@@ -611,3 +611,6 @@ button.chip[aria-pressed="true"] { background-size: 100% 100%; }
   .case .polaroid { transition: transform .6s cubic-bezier(.2, 1.2, .3, 1) !important; animation: bob 7s ease-in-out infinite !important; }
   #sites .case { animation: rise .8s cubic-bezier(.2, .8, .2, 1) both !important; }
 }
+
+/* Mobile fix: stop wide content from stretching the grid columns */
+.contact-grid > *, .contact-grid .form-card, .wz-step, .wz-tabs { min-width: 0; max-width: 100%; }
