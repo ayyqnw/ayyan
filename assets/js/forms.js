@@ -63,12 +63,30 @@
       });
     }
 
+    const CODES = {
+      pakistan: "+92", pk: "+92",
+      "united arab emirates": "+971", uae: "+971", dubai: "+971",
+      "saudi arabia": "+966", ksa: "+966", saudi: "+966",
+      "united kingdom": "+44", uk: "+44", england: "+44", britain: "+44",
+      "united states": "+1", usa: "+1", us: "+1", america: "+1", canada: "+1",
+      india: "+91", australia: "+61", germany: "+49", france: "+33",
+      turkey: "+90", turkiye: "+90", qatar: "+974", kuwait: "+965",
+      oman: "+968", bahrain: "+973", malaysia: "+60",
+    };
+    const dialFor = (country) => CODES[String(country || "").trim().toLowerCase()] || "";
+    const syncDial = () => {
+      const code = dialFor(S.country) || S.pcode || "";
+      S.pcode = code;
+      const el = $("#cpcode");
+      if (el) { el.textContent = code || "+"; el.hidden = !code; }
+    };
     /* ----- plain inputs (data-k) and chips ----- */
     $$("[data-k]", f).forEach((el) => {
       el.value = S[el.dataset.k] ?? "";
-      el.addEventListener("input", () => { S[el.dataset.k] = el.value; save(); });
-      el.addEventListener("change", () => { S[el.dataset.k] = el.value; save(); });
+      el.addEventListener("input", () => { S[el.dataset.k] = el.value; if (el.dataset.k === "country") syncDial(); save(); });
+      el.addEventListener("change", () => { S[el.dataset.k] = el.value; if (el.dataset.k === "country") syncDial(); save(); });
     });
+    syncDial();
     const chipGroups = $$("[data-chip]", f);
     chipGroups.forEach((g) => {
       const k = g.dataset.chip;
@@ -157,7 +175,8 @@
       const n = num(S.bud), ids = Object.keys(S.items);
       const items = ids.map((id) => { const it = itemById(id), x = S.items[id]; return `- ${it.t}: ${x.n} ${it.u}` + (num(x.b) ? ` (budget for this: ${fmt(num(x.b))} ${S.cur})` : ""); });
       const dl = S.nohurry ? "No hurry" : num(S.dl) ? `${S.dl} ${S.dlu}` : "";
-      const fullPhone = S.phone.trim() ? `${S.pcode && S.pcode !== "+" && !S.phone.trim().startsWith("+") ? S.pcode + " " : ""}${S.phone.trim()}` : "";
+      const code = dialFor(S.country) || S.pcode;
+      const fullPhone = S.phone.trim() ? `${code && code !== "+" && !S.phone.trim().startsWith("+") ? code + " " : ""}${S.phone.trim()}` : "";
       const lines = [
         "NEW PROJECT ENQUIRY", "",
         "ABOUT THE CLIENT", L("Name", S.name.trim()), L("Email", S.email.trim()), L("Phone / WhatsApp", fullPhone), L("City", S.city.trim()), L("Country", S.country.trim()), L("Best way to reply", S.reply), "",
@@ -171,7 +190,8 @@
     function summary() {
       const n = num(S.bud), ids = Object.keys(S.items), p = (t) => (t ? `<p>${t}</p>` : "");
       const sec = (i, h, body) => `<section><h4>${h}<button type="button" data-go="${i}">Edit</button></h4>${body}</section>`;
-      const fullPhone = S.phone.trim() ? `${S.pcode && S.pcode !== "+" && !S.phone.trim().startsWith("+") ? S.pcode + " " : ""}${S.phone.trim()}` : "";
+      const code = dialFor(S.country) || S.pcode;
+      const fullPhone = S.phone.trim() ? `${code && code !== "+" && !S.phone.trim().startsWith("+") ? code + " " : ""}${S.phone.trim()}` : "";
       const place = [S.city.trim(), S.country.trim()].filter(Boolean).join(", ");
       return sec(0, "You", p(esc(S.name)) + p(esc(S.email)) + p(esc(fullPhone)) + p(esc(place)) + p("Reply by: " + esc(S.reply))) +
         sec(1, "What you need", ids.map((id) => { const it = itemById(id); return p(`${it.ico} ${it.t}: <b>${S.items[id].n}</b> ${it.u}`); }).join("") + p(esc(S.which))) +
@@ -187,6 +207,7 @@
       $$("[data-k]", f).forEach((el) => { el.value = S[el.dataset.k] ?? ""; });
       $("#cbud").value = "";
       $("#csplit").dataset.ids = "";
+      syncDial();
       save();
       paintItems(); paintChips(); paintBudget();
     };
