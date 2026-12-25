@@ -128,12 +128,18 @@
     }
     function go(i, force, quiet) {
       i = Math.max(0, Math.min(5, i));
-      if (!force) for (let k = 0; k < i; k++) { const m = check(k); if (m) { step = k; show(); warn(m); return; } }
-      step = i; clr(); show(); save();
+      const dir = i >= step ? "next" : "back";
+      if (!force) for (let k = 0; k < i; k++) { const m = check(k); if (m) { step = k; show("back"); warn(m); return; } }
+      step = i; clr(); show(dir); save();
       if (!quiet) { const top = f.getBoundingClientRect().top + scrollY - 90; if (Math.abs(scrollY - top) > 60) scrollTo({ top, behavior: "smooth" }); }
     }
-    function show() {
-      steps.forEach((s, i) => s.classList.toggle("on", i === step));
+    function show(dir) {
+      steps.forEach((s, i) => {
+        s.classList.remove("dir-next", "dir-back");
+        const on = i === step;
+        s.classList.toggle("on", on);
+        if (on && dir) s.classList.add(dir === "back" ? "dir-back" : "dir-next");
+      });
       $$("#wtabs button").forEach((b, i) => { b.setAttribute("aria-selected", String(i === step)); b.classList.toggle("done", i < step && !check(i)); });
       bar.style.width = (step / 5) * 100 + "%";
       $("#wback").hidden = step === 0; $("#wnext").hidden = step === 5; $("#csend").hidden = step !== 5;
@@ -171,18 +177,48 @@
         sec(4, "Details", p(esc(S.details)) + p(esc(S.link)) + p(esc(S.content)) + p(esc(S.dom)));
     }
 
-    /* ----- send, and show seen / reply ----- */
+    /* ----- send, and show thank you card ----- */
+    let lastMailUrl = "", lastMsgText = "";
+    const burstConfetti = () => {
+      const box = $("#wconfetti"); if (!box) return;
+      const cols = ["#f0836a", "#f6c551", "#2d4a93", "#d3e2c5", "#c2d5e9"];
+      box.innerHTML = "";
+      for (let i = 0; i < 14; i++) {
+        const dot = document.createElement("i");
+        const ang = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.3;
+        const dist = 58 + Math.random() * 64;
+        dot.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+        dot.style.setProperty("--dy", Math.sin(ang) * dist - 18 + "px");
+        dot.style.setProperty("--r", Math.floor(Math.random() * 240 - 120) + "deg");
+        dot.style.background = cols[i % cols.length];
+        if (i % 3 === 0) dot.className = "sq";
+        box.appendChild(dot);
+      }
+    };
     f.addEventListener("submit", (e) => {
       e.preventDefault();
       if (step < 5) return $("#wnext").click();
       for (let k = 0; k < 3; k++) { const m = check(k); if (m) { go(k, true); return warn(m); } }
       clr();
-      // Open a ready email draft
-      const url = "mailto:contact@ayyan.dev?subject=" + encodeURIComponent("Project enquiry from " + S.name.trim()) + "&body=" + encodeURIComponent(build().slice(0, 1800).replace(/\r?\n/g, "\r\n"));
-      window.ayMail(url);
-      // start a fresh form and clear the saved draft
+      lastMsgText = build();
+      lastMailUrl = "mailto:contact@ayyan.dev?subject=" + encodeURIComponent("Project enquiry from " + S.name.trim()) + "&body=" + encodeURIComponent(lastMsgText.slice(0, 1800).replace(/\r?\n/g, "\r\n"));
+      window.ayMail(lastMailUrl);
+      // start a fresh form and clear the saved draft, then play celebration
       $("#cagain").click();
-      $("#wmain").hidden = true; $("#wdone").hidden = false;
+      $("#wmain").hidden = true;
+      const done = $("#wdone");
+      done.hidden = false;
+      done.classList.remove("play"); void done.offsetWidth; done.classList.add("play");
+      burstConfetti();
+      window.dispatchEvent(new Event("mario-coin"));
+    });
+    $("#copenagain")?.addEventListener("click", () => { if (lastMailUrl) window.ayMail(lastMailUrl); });
+    $("#ccopymsg")?.addEventListener("click", async (e) => {
+      const b = e.currentTarget, orig = b.textContent;
+      if (!lastMsgText) return;
+      try { await navigator.clipboard.writeText(lastMsgText); b.textContent = "Copied! ✓"; b.classList.add("is-copied"); }
+      catch (err) { b.textContent = "Copy failed"; }
+      setTimeout(() => { b.textContent = orig; b.classList.remove("is-copied"); }, 2200);
     });
     $("#cagain").addEventListener("click", () => {
       S = blank(); $$("[data-k]", f).forEach((el) => { el.value = S[el.dataset.k] ?? ""; }); $("#cbud").value = ""; $("#csplit").dataset.ids = "";
