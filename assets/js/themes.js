@@ -62,8 +62,18 @@
 
   /* Hide the palette and sound buttons while scrolling, so they do not cover the content. */
   const style = document.createElement("style");
-  style.textContent = ".tm-btn,.mx-dock{transition:transform .25s ease,opacity .25s ease,visibility .25s}" +
-    "html.is-scrolling .tm-btn,html.is-scrolling .mx-dock{opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-90px)}";
+  style.textContent =
+    "@keyframes dockSlideIn{from{opacity:0;transform:translateX(-180px)}to{opacity:1;transform:none}}" +
+    ".tm-btn,.mx-dock{transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .28s ease,visibility .38s ease;will-change:transform,opacity}" +
+    ".tm-btn{animation:dockSlideIn .55s cubic-bezier(.22,1,.36,1) .12s backwards}" +
+    ".mx-dock{animation:dockSlideIn .55s cubic-bezier(.22,1,.36,1) .24s backwards}" +
+    "html.is-scrolling .tm-btn{opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-96px)}" +
+    "html.is-scrolling .mx-dock{opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-220px)}" +
+    "@media (prefers-reduced-motion: reduce){" +
+      ".tm-btn,.mx-dock{transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .28s ease,visibility .38s ease !important}" +
+      ".tm-btn{animation:dockSlideIn .55s cubic-bezier(.22,1,.36,1) .12s backwards !important}" +
+      ".mx-dock{animation:dockSlideIn .55s cubic-bezier(.22,1,.36,1) .24s backwards !important}" +
+    "}";
   document.head.appendChild(style);
   let timer;
   addEventListener("scroll", () => {
