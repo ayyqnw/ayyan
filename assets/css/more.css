@@ -239,5 +239,6 @@ html[data-theme="dark"][data-skin="mono"] :is(.btn-coral, .btn-yellow, .pill, .n
 .wz-pop p { margin: 0 0 18px; font-size: 14px; color: var(--navy-soft, #4a5170); }
 .wz-pop-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .wz-pop-btns button { cursor: pointer; padding: 10px 16px; border: 2px solid var(--navy, #1e2548); border-radius: 999px; background: var(--cream, #f3e8d4); color: var(--navy, #1e2548); font: 800 13.5px/1 var(--sans, system-ui, sans-serif); transition: background-color .15s ease, transform .15s ease; }
-.wz-pop-btns button:hover { background: var(--yellow, #f6c551); transform: translateY(-1px); }
+.wz-pop-btns button:hover { background: var(--yellow, #f6c551); color: #1e2548; transform: translateY(-1px); }
+.wz-pop-btns button:focus-visible { outline: 3px solid var(--coral, #f0836a); outline-offset: 2px; }
 @media (max-width: 600px) { .wz-two { grid-template-columns: 1fr; } .wz-money { grid-template-columns: 96px 1fr; } .wz-split div { grid-template-columns: 1fr 112px; } .wz-nav .btn { padding-left: 16px; padding-right: 16px; } }
