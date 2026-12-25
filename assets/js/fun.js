@@ -762,7 +762,9 @@
   let nudge = 0; addEventListener("pointermove", () => { nudge = performance.now(); }, { passive: true });
   let lastSay = 0, sayT = 0;
   const hsay = (t, force) => { const n = performance.now(); if (!force && n - lastSay < 6000) return; lastSay = n;
-    bub.textContent = t || pickOf(SAY.idle);
+    const msg = t || pickOf(SAY.idle);
+    bub.textContent = msg;
+    if (/\b(theme|paint button|dark mode)\b/i.test(msg)) window.dispatchEvent(new Event("ayyan-theme-hint"));
     bub.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => bub.classList.remove("on"), 2600); };
   /* ---------- Mario tour guide: hints about things the visitor has not tried yet ---------- */
   (() => {
