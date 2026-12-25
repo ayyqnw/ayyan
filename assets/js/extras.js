@@ -45,8 +45,19 @@
     addEventListener("pointermove", (e) => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 6) { moved = true; tr.classList.add("drag"); } if (moved) { const n = performance.now(); if (lt) vel = (e.clientX - lx) / Math.max(1, n - lt); lx = e.clientX; lt = n; tr.scrollLeft = sl - dx; } });
     addEventListener("pointerup", () => { if (!down) return; down = false; tr.classList.remove("drag"); if (moved) { let v = vel * 16; tr.style.scrollSnapType = "none"; tr.style.scrollBehavior = "auto"; const g = () => { tr.scrollLeft -= v; v *= 0.93; if (Math.abs(v) > 0.4) requestAnimationFrame(g); else { tr.style.scrollSnapType = ""; tr.style.scrollBehavior = ""; } }; g(); } });
     tr.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    const resetStart = () => {
+      tr.style.scrollSnapType = "none"; tr.style.scrollBehavior = "auto";
+      tr.scrollLeft = 0;
+      requestAnimationFrame(() => {
+        tr.scrollLeft = 0;
+        tr.style.scrollSnapType = ""; tr.style.scrollBehavior = "";
+        upd();
+      });
+    };
     tr.addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd);
-    new MutationObserver(upd).observe(tr, { childList: true }); upd();
+    new MutationObserver(upd).observe(tr, { childList: true });
+    tr._resetStart = resetStart;
+    upd();
   };
   document.querySelectorAll("[data-hscroll]").forEach(swipe);
 
@@ -58,13 +69,16 @@
     const img = (s) => (/^(https?:\/\/|uploads\/|assets\/)/i.test(s.image || "") ? s.image : "https://s.wordpress.com/mshots/v1/" + encodeURIComponent(s.url) + "?w=1000&h=650");
     const cols = ["yellow", "blue", "sage", "coral"];
     const build = (list) => {
-      list.filter((s) => safe(s.url)).reverse().forEach((s, n, arr) => {
-        const i = arr.length - 1 - n, el = document.createElement("article");
+      const frag = document.createDocumentFragment();
+      list.filter((s) => safe(s.url)).forEach((s, i) => {
+        const el = document.createElement("article");
         el.className = "note has-photo " + cols[i % 4]; el.dataset.url = s.url;
         el.innerHTML = `<div class="note-photo"><img src="${esc(img(s))}" alt="Home page of ${esc(s.name)}" width="1000" height="650" loading="lazy" draggable="false"></div><span class="eyebrow">Website</span><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p><div class="tags">${String(s.tags || "").split(",").map((t) => t.trim()).filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join("")}</div>`;
         el.querySelector("img").addEventListener("error", (e) => { e.target.remove(); }, { once: true });
-        host.prepend(el); window.AyModal && window.AyModal.bind(el);
+        frag.appendChild(el); window.AyModal && window.AyModal.bind(el);
       });
+      host.prepend(frag);
+      if (host._resetStart) host._resetStart();
     };
     build(DEF);
   }
