@@ -74,9 +74,9 @@
 
 /* v24: sound button asks for the first tap */
 .mx-snd.lock { position: relative; animation: sndPulse 1.6s ease-in-out infinite; }
-.mx-snd.lock::after { content: "Tap for sound"; position: absolute; left: 100%; top: 50%; margin-left: 10px; transform: translateY(-50%); white-space: nowrap; font: 700 12px/1 system-ui, sans-serif; background: #fcf6e9; color: #1e2548; border: 2px solid #1e2548; border-radius: 999px; padding: 6px 10px; }
-@keyframes sndPulse { 50% { transform: scale(1.08); } }
-@media (prefers-reduced-motion: reduce) { .mx-snd.lock { animation: none; } }
+.mx-snd.lock::after { content: "Tap for sound"; position: absolute; left: 100%; top: 50%; margin-left: 10px; transform: translateY(-50%); white-space: nowrap; font: 700 12px/1 system-ui, sans-serif; background: #fcf6e9; color: #1e2548; border: 2px solid #1e2548; border-radius: 999px; padding: 6px 10px; box-shadow: 0 2px 0 #1e2548; }
+@keyframes sndPulse { 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .mx-snd.lock { animation: sndPulse 1.6s ease-in-out infinite !important; } }
 
 /* v25: car accident shake and the fallen-button label */
 .hitfx svg { animation: carHit .5s ease; }
