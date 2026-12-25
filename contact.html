@@ -146,7 +146,27 @@
       <div class="wz-fallback" id="cfallback" hidden><a class="btn btn-line small" id="cmailto" href="mailto:contact@ayyan.dev">Open my email app again</a></div>
       <p class="form-note">Or email me at <a href="mailto:contact@ayyan.dev">contact@ayyan.dev</a>. I reply personally.</p>
     </div>
-    <div class="wz-done" id="wdone" hidden><div style="font-size:44px" aria-hidden="true">🎉</div><h3>Thank you!</h3><p>Your email is ready. Please press Send in your email app.</p><button type="button" class="btn btn-line" id="cagain">Send another project</button></div>
+    <div class="wz-done" id="wdone" hidden>
+      <div class="wz-confetti" id="wconfetti" aria-hidden="true"></div>
+      <div class="wz-check" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <circle class="wz-ring" cx="32" cy="32" r="27"/>
+          <path class="wz-tick" d="M20 33.5l8 8 16.5-18"/>
+        </svg>
+      </div>
+      <h3>Thank you!</h3>
+      <p class="wz-done-lead">Your project enquiry is ready to fly. One quick tap and it's in my inbox.</p>
+      <ol class="wz-next">
+        <li><span>1</span><div><b>Press Send</b> in your email app (Gmail or Mail).</div></li>
+        <li><span>2</span><div><b>I reply personally</b> with thoughts &amp; next steps.</div></li>
+        <li><span>3</span><div><b>Clear quote</b> — no guesswork, no pressure.</div></li>
+      </ol>
+      <div class="wz-done-actions">
+        <button type="button" class="btn btn-coral" id="copenagain">Open email app again ↗</button>
+        <button type="button" class="btn btn-line" id="ccopymsg">Copy message</button>
+        <button type="button" class="btn btn-line" id="cagain">Send another project</button>
+      </div>
+    </div>
   </form></div>
 </div></section>
 
