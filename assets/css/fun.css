@@ -96,9 +96,50 @@ footer > .wrap, footer .footer-bottom { position: relative; z-index: 1; }
 }
 
 /* ---------- home swipe row: calm cards, no tilt, nothing cut at the left ---------- */
-.hs-track { padding-inline: 28px !important; scroll-padding-inline: 28px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); }
+.hs-track { padding-inline: 28px !important; scroll-padding-inline: 28px; overflow-anchor: none; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); }
 .hs-track .note { scroll-snap-align: start; transform: none !important; rotate: 0deg; animation: none !important; transition: translate .35s cubic-bezier(.2, 1.2, .3, 1), box-shadow .35s; }
 .hs-track .note:hover { translate: 0 -6px; box-shadow: 0 20px 28px -16px rgba(30, 37, 72, .5); }
+
+/* ---------- inviting "Your project" slot card ---------- */
+.hs-track .note-cta {
+  flex: 0 0 min(86vw, 430px);
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 46px 30px 30px;
+  border: 2.5px dashed color-mix(in srgb, var(--navy) 45%, transparent);
+  background: linear-gradient(155deg, var(--sky) 0%, color-mix(in srgb, var(--paper) 62%, var(--sky)) 100%);
+}
+.hs-track .note-cta:hover { border-color: var(--navy); }
+.note-cta-icon {
+  width: 54px; height: 54px; border-radius: 14px;
+  display: grid; place-items: center; margin-bottom: 18px;
+  border: 2px solid var(--navy); background: var(--paper);
+  font: 800 30px/1 var(--sans, system-ui, sans-serif); color: var(--coral);
+  box-shadow: 4px 4px 0 var(--navy);
+  transition: transform .28s cubic-bezier(.22, 1, .36, 1);
+}
+.note-cta:hover .note-cta-icon { transform: translateY(-2px) rotate(-6deg); }
+.note-cta .eyebrow { opacity: .88; color: var(--navy); }
+.note-cta h3 { margin: 2px 0 12px; font-family: var(--serif, Georgia, serif); font-size: clamp(26px, 3vw, 33px); line-height: 1.12; letter-spacing: -.015em; }
+.note-cta p { font-size: 16px; line-height: 1.6; max-width: 34ch; }
+.note-cta-foot { margin-top: 22px; display: flex; flex-direction: column; gap: 16px; }
+.note-cta .tags { margin-top: 0; }
+.note-cta-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: fit-content; padding: 12px 22px; border-radius: 999px;
+  border: 2px solid var(--navy); background: var(--coral); color: #1e2548;
+  font: 800 14.5px/1 var(--sans, system-ui, sans-serif); text-decoration: none;
+  box-shadow: 0 3px 0 var(--navy);
+  transition: transform .18s ease, box-shadow .18s ease, background-color .2s ease;
+}
+.note-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--navy); background: var(--yellow); }
+.note-cta-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--navy); }
+.note-cta-btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .hs-track .note-cta { padding: 42px 22px 24px; }
+  .note-cta-icon { width: 46px; height: 46px; font-size: 26px; margin-bottom: 14px; }
+  .note-cta h3 { font-size: 24px; }
+  .note-cta p { font-size: 15px; }
+}
 
 /* ---------- footer: softer blobs, readable bottom line ---------- */
 .site-footer::before {
