@@ -211,4 +211,33 @@ html[data-theme="dark"][data-skin="mono"] :is(.btn-coral, .btn-yellow, .pill, .n
   .wz-confetti i { animation: wzConf .95s cubic-bezier(.16, .84, .32, 1) forwards !important; }
 }
 .wz-fallback { margin-top: 12px; }
+/* ---------- searchable country dropdown ---------- */
+.wz-cbox { position: relative; }
+.wz-cbox input { padding-right: 40px !important; }
+.wz-carr { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--navy, #1e2548); font-size: 14px; cursor: pointer; display: grid; place-items: center; transition: transform .2s ease; }
+.wz-carr[aria-expanded="true"] { transform: translateY(-50%) rotate(180deg); }
+.wz-clist { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; list-style: none; margin: 0; padding: 6px; max-height: 220px; overflow-y: auto; border: 2px solid var(--navy, #1e2548); border-radius: 12px; background: var(--paper, #fcf6e9); color: var(--navy, #1e2548); box-shadow: 0 10px 24px -10px rgba(30, 37, 72, .35); }
+.wz-clist li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.wz-clist li:hover, .wz-clist li[aria-selected="true"] { background: var(--yellow, #f6c551); color: #1e2548; }
+.wz-clist li small { font-size: 12px; opacity: .72; font-weight: 700; }
+.wz-clist li.wz-empty { cursor: default; opacity: .65; justify-content: center; }
+.wz-clist li.wz-empty:hover { background: transparent; }
+/* ---------- clickable phone dial code picker ---------- */
+.wz-phone-row { display: flex; gap: 8px; align-items: stretch; }
+.wz-dbox { position: relative; flex: none; }
+.wz-dbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 100%; min-width: 96px; padding: 0 12px; border: 2px solid var(--navy, #1e2548); border-radius: 12px; background: var(--cream, #f3e8d4); color: var(--navy, #1e2548); font: 800 14px/1 var(--sans, system-ui, sans-serif); cursor: pointer; white-space: nowrap; transition: background-color .15s ease; }
+.wz-dbtn:hover { background: var(--yellow, #f6c551); }
+.wz-dlist { min-width: 240px; right: auto; }
+/* ---------- subtle custom popup ("Best way to reply") ---------- */
+.wz-pop-bg { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 18px; background: rgba(30, 37, 72, .42); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.wz-pop-bg.on { opacity: 1; pointer-events: auto; }
+.wz-pop { position: relative; width: min(380px, 100%); padding: 24px 22px 22px; border: 2px solid var(--navy, #1e2548); border-radius: 16px; background: var(--paper, #fcf6e9); color: var(--navy, #1e2548); box-shadow: 6px 6px 0 var(--navy, #1e2548); text-align: center; transform: translateY(10px) scale(.96); transition: transform .24s cubic-bezier(.22, 1.2, .36, 1); }
+.wz-pop-bg.on .wz-pop { transform: none; }
+.wz-pop-x { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: var(--navy, #1e2548); font: 800 20px/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; }
+.wz-pop-x:hover { background: var(--cream, #f3e8d4); }
+.wz-pop h4 { margin: 0 0 6px; font: 700 21px/1.2 var(--serif, Georgia, serif); color: var(--navy, #1e2548); }
+.wz-pop p { margin: 0 0 18px; font-size: 14px; color: var(--navy-soft, #4a5170); }
+.wz-pop-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.wz-pop-btns button { cursor: pointer; padding: 10px 16px; border: 2px solid var(--navy, #1e2548); border-radius: 999px; background: var(--cream, #f3e8d4); color: var(--navy, #1e2548); font: 800 13.5px/1 var(--sans, system-ui, sans-serif); transition: background-color .15s ease, transform .15s ease; }
+.wz-pop-btns button:hover { background: var(--yellow, #f6c551); transform: translateY(-1px); }
 @media (max-width: 600px) { .wz-two { grid-template-columns: 1fr; } .wz-money { grid-template-columns: 96px 1fr; } .wz-split div { grid-template-columns: 1fr 112px; } .wz-nav .btn { padding-left: 16px; padding-right: 16px; } }
