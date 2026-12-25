@@ -8,7 +8,13 @@
   tt.className = "to-top"; tt.type = "button"; tt.setAttribute("aria-label", "Back to top"); tt.setAttribute("data-top", "");
   tt.innerHTML = "<span>↑</span><span>↑</span>";
   document.body.appendChild(tt);
-  const onScroll = () => { header && header.classList.toggle("scrolled", scrollY > 8); tt.classList.toggle("show", scrollY > 600); };
+  const onScroll = () => {
+    header && header.classList.toggle("scrolled", scrollY > 8);
+    tt.classList.toggle("show", scrollY > 600);
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const deg = max > 0 ? Math.min(360, Math.max(0, (scrollY / max) * 360)) : 0;
+    tt.style.setProperty("--sp", deg.toFixed(1) + "deg");
+  };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
   /* footer rises into view */
