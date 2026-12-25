@@ -21,7 +21,7 @@
       { id: "other", ico: "✨", t: "Something else", d: "Tell me in the details step", u: "items", def: 1 },
     ];
     const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } })();
-    const blank = () => ({ name: "", email: "", phone: "", city: "", reply: "Email", items: {}, which: "", cur: /Karachi/i.test(tz) ? "PKR" : "USD", bud: "", unsure: false, flex: "", pay: "", dl: "", dlu: "weeks", nohurry: false, start: "", matter: "", details: "", link: "", content: "", dom: "" });
+    const blank = () => ({ name: "", email: "", pcode: /Karachi/i.test(tz) ? "+92" : "+1", phone: "", country: /Karachi/i.test(tz) ? "Pakistan" : "", city: "", reply: "Email", items: {}, which: "", cur: /Karachi/i.test(tz) ? "PKR" : "USD", bud: "", unsure: false, flex: "", pay: "", dl: "", dlu: "weeks", nohurry: false, start: "", matter: "", details: "", link: "", content: "", dom: "" });
     let S = blank(), step = 0;
     try { const d = JSON.parse(localStorage.getItem(DRAFT)); if (d && d.v === 1) { S = Object.assign(blank(), d.s); step = Math.max(0, Math.min(d.step || 0, 5)); } } catch (e) {}
     const save = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ v: 1, s: S, step })); } catch (e) {} };
@@ -157,9 +157,10 @@
       const n = num(S.bud), ids = Object.keys(S.items);
       const items = ids.map((id) => { const it = itemById(id), x = S.items[id]; return `- ${it.t}: ${x.n} ${it.u}` + (num(x.b) ? ` (budget for this: ${fmt(num(x.b))} ${S.cur})` : ""); });
       const dl = S.nohurry ? "No hurry" : num(S.dl) ? `${S.dl} ${S.dlu}` : "";
+      const fullPhone = S.phone.trim() ? `${S.pcode && S.pcode !== "+" && !S.phone.trim().startsWith("+") ? S.pcode + " " : ""}${S.phone.trim()}` : "";
       const lines = [
         "NEW PROJECT ENQUIRY", "",
-        "ABOUT THE CLIENT", L("Name", S.name.trim()), L("Email", S.email.trim()), L("Phone / WhatsApp", S.phone.trim()), L("City / country", S.city.trim()), L("Best way to reply", S.reply), "",
+        "ABOUT THE CLIENT", L("Name", S.name.trim()), L("Email", S.email.trim()), L("Phone / WhatsApp", fullPhone), L("City", S.city.trim()), L("Country", S.country.trim()), L("Best way to reply", S.reply), "",
         "WHAT THEY NEED", ...items, L("Which software / website", S.which.trim()), "",
         "BUDGET", n ? `Total: ${fmt(n)} ${S.cur}` : "Total: not sure yet", L("Flexible", S.flex), L("Payment", S.pay), "",
         "TIME", L("Deadline", dl), L("Start", S.start), L("Most important", S.matter), "",
@@ -170,7 +171,9 @@
     function summary() {
       const n = num(S.bud), ids = Object.keys(S.items), p = (t) => (t ? `<p>${t}</p>` : "");
       const sec = (i, h, body) => `<section><h4>${h}<button type="button" data-go="${i}">Edit</button></h4>${body}</section>`;
-      return sec(0, "You", p(esc(S.name)) + p(esc(S.email)) + p(esc(S.phone)) + p(esc(S.city)) + p("Reply by: " + esc(S.reply))) +
+      const fullPhone = S.phone.trim() ? `${S.pcode && S.pcode !== "+" && !S.phone.trim().startsWith("+") ? S.pcode + " " : ""}${S.phone.trim()}` : "";
+      const place = [S.city.trim(), S.country.trim()].filter(Boolean).join(", ");
+      return sec(0, "You", p(esc(S.name)) + p(esc(S.email)) + p(esc(fullPhone)) + p(esc(place)) + p("Reply by: " + esc(S.reply))) +
         sec(1, "What you need", ids.map((id) => { const it = itemById(id); return p(`${it.ico} ${it.t}: <b>${S.items[id].n}</b> ${it.u}`); }).join("") + p(esc(S.which))) +
         sec(2, "Budget", p(n ? `<b>${fmt(n)} ${S.cur}</b> in total` : "Not sure yet") + p(esc(S.flex)) + p(esc(S.pay)) + ids.filter((id) => num(S.items[id].b)).map((id) => p(`${itemById(id).t}: ${fmt(num(S.items[id].b))} ${S.cur}`)).join("")) +
         sec(3, "Time", p(S.nohurry ? "No hurry" : num(S.dl) ? `${esc(S.dl)} ${S.dlu}` : "Not told") + p(esc(S.start)) + p(esc(S.matter))) +
