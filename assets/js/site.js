@@ -1,102 +1,86 @@
-document.documentElement.classList.add("js");
+/* Websites list on projects.html: shows the projects from list.js and jump links */
+(() => {
+  const box = document.getElementById("sites");
+  if (!box) return;
+  const jump = document.getElementById("sites-jump");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const safe = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
+  const slug = (s, i) => "site-" + (String(s.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || i + 1);
+  const host = (u) => { try { return new URL(u).hostname; } catch (e) { return u; } };
+  const imgOk = (u) => (/^(https?:\/\/|uploads\/|assets\/)/i.test(u || "") ? u : "");
+  const shot = (s) => imgOk(s.image) || "https://s.wordpress.com/mshots/v1/" + encodeURIComponent(s.url) + "?w=1000&h=650";
+  const FALLBACK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="#c2d5e9"/><rect x="30" y="22" width="260" height="156" rx="8" fill="#fcf6e9" stroke="#1e2548" stroke-width="3"/><rect x="30" y="22" width="260" height="22" rx="8" fill="#1e2548"/><rect x="46" y="62" width="110" height="12" rx="3" fill="#1e2548"/><rect x="46" y="82" width="80" height="10" rx="3" fill="#1e2548" opacity=".4"/><rect x="46" y="108" width="50" height="18" rx="9" fill="#f0836a"/><rect x="176" y="60" width="98" height="70" rx="6" fill="#f6c551"/></svg>');
+  const fills = ["fill-yellow", "fill-sky", "fill-sage", "fill-coral"];
+  const list = window.AY_PROJECTS || [];
 
-const pageName = document.body.dataset.page;
-const menuToggle = document.querySelector(".menu-toggle");
-const navigation = document.querySelector(".site-nav");
+  const card = (s, i) => {
+    const tags = String(s.tags || "").split(",").map((t) => t.trim()).filter(Boolean);
+    return `<article class="case" id="${slug(s, i)}"><figure class="polaroid"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(s.name)}"><img src="${esc(shot(s))}" alt="Home page of ${esc(s.name)}" width="1000" height="650" loading="lazy"></a><figcaption>${esc(host(s.url))}</figcaption></figure>
+    <div><span class="kicker">${String(i + 1).padStart(2, "0")}</span><h2>${esc(s.name)}</h2><p class="lead">${esc(s.description)}</p>
+    <div class="chips">${tags.map((t, k) => `<span class="chip ${fills[k % 4]}">${esc(t)}</span>`).join("")}</div>
+    <div class="btn-row"><a class="btn btn-coral" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Visit live site ↗</a></div></div></article>`;
+  };
 
-document.querySelectorAll(`[data-nav="${pageName}"]`).forEach((link) => {
-  link.setAttribute("aria-current", "page");
-});
+  const LIMIT = 3;
+  let expanded = false;
 
-document.querySelectorAll("[data-year]").forEach((el) => {
-  el.textContent = String(new Date().getFullYear());
-});
+  const soon = `<article class="case"><figure class="polaroid"><img src="${FALLBACK}" alt="" width="320" height="200"><figcaption>Open slot · Your turn</figcaption></figure>
+    <div><h2>Your project could be right here.</h2><p class="lead">Want a website, web app or shop that makes people stop and reach out? This space is waiting for your brand.</p>
+    <div class="btn-row"><a class="btn btn-coral" href="contact.html#note">Start your project →</a></div></div></article>`;
 
-menuToggle?.addEventListener("click", () => {
-  const open = menuToggle.getAttribute("aria-expanded") === "true";
-  menuToggle.setAttribute("aria-expanded", String(!open));
-  menuToggle.setAttribute("aria-label", open ? "Open navigation" : "Close navigation");
-  navigation?.classList.toggle("is-open", !open);
-});
+  const hasMore = list.length > LIMIT;
+  const extraCount = list.length - LIMIT;
+  const moreBtnHtml = hasMore
+    ? `<div class="sites-more-wrap"><button type="button" class="btn btn-line" id="sites-toggle" aria-expanded="false">Show more (${extraCount} more) ↓</button></div>`
+    : "";
 
-navigation?.addEventListener("click", (event) => {
-  if (event.target.closest("a") && menuToggle) {
-    navigation.classList.remove("is-open");
-    menuToggle.setAttribute("aria-expanded", "false");
-  }
-});
+  box.innerHTML = list.map(card).join("") + moreBtnHtml + soon;
+  const allProjectCards = [...box.querySelectorAll(".case")].slice(0, list.length);
+  const toggleBtn = document.getElementById("sites-toggle");
 
-/* scroll reveal */
-const revealItems = document.querySelectorAll(".reveal");
-if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("in");
-        observer.unobserve(entry.target);
+  const applyFold = (open, animate) => {
+    expanded = open;
+    allProjectCards.forEach((el, i) => {
+      if (i < LIMIT) return;
+      el.hidden = !open;
+      if (open && animate) {
+        el.classList.remove("case-in"); void el.offsetWidth; el.classList.add("case-in");
       }
     });
-  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-  revealItems.forEach((item) => observer.observe(item));
-} else {
-  revealItems.forEach((item) => item.classList.add("in"));
-}
-
-/* project filter (work page) */
-const filterButtons = document.querySelectorAll("[data-filter]");
-const projects = document.querySelectorAll("[data-group]");
-filterButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    const group = button.dataset.filter;
-    filterButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-    projects.forEach((item) => {
-      item.hidden = group !== "all" && item.dataset.group !== group;
-    });
-  });
-});
-
-/* copy email */
-document.querySelectorAll("[data-copy]").forEach((button) => {
-  button.addEventListener("click", async () => {
-    const original = button.textContent;
-    try {
-      await navigator.clipboard.writeText(button.dataset.copy);
-      button.textContent = "Copied ✓";
-      button.classList.remove("is-copied"); void button.offsetWidth; button.classList.add("is-copied");
-    } catch (err) {
-      button.textContent = button.dataset.copy;
+    if (toggleBtn) {
+      toggleBtn.setAttribute("aria-expanded", String(open));
+      toggleBtn.textContent = open ? "Show less ↑" : `Show more (${extraCount} more) ↓`;
     }
-    setTimeout(() => { button.textContent = original; button.classList.remove("is-copied"); }, 2200);
+  };
+
+  if (hasMore) {
+    applyFold(false, false);
+    toggleBtn.addEventListener("click", () => {
+      const next = !expanded;
+      applyFold(next, next);
+      if (!next) {
+        const sec = document.getElementById("websites");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }
+
+  box.querySelectorAll("img").forEach((im) => im.addEventListener("error", () => { im.src = FALLBACK; }, { once: true }));
+  jump.innerHTML = list.length > 1 ? "<b>Jump to</b>" + list.map((s, i) => `<a class="chip ${fills[i % 4]}" href="#${slug(s, i)}">${esc(s.name)}</a>`).join("") : "";
+  const first = location.hash && document.getElementById(location.hash.slice(1));
+  if (first && box.contains(first)) {
+    if (first.hidden && hasMore) applyFold(true, false);
+    setTimeout(() => first.scrollIntoView(), 50);
+  }
+
+  jump.addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    const t = a && document.getElementById(a.hash.slice(1));
+    if (!t) return;
+    e.preventDefault();
+    if (t.hidden && hasMore) applyFold(true, true);
+    t.scrollIntoView({ behavior: "smooth", block: "start" });
+    history.replaceState(null, "", a.hash);
+    t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash");
   });
-});
-
-/* contact form: opens the visitor's email app with the message ready */
-document.querySelector("[data-inquiry-form]")?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const data = new FormData(form);
-  const subject = encodeURIComponent(`Project enquiry: ${data.get("type")}`);
-  const body = encodeURIComponent(
-    `Name: ${data.get("name")}\nEmail: ${data.get("email")}\nNeeds: ${data.get("type")}\n\n${data.get("message")}`,
-  );
-  const status = document.querySelector("[data-form-status]");
-  if (status) status.textContent = "Your email app should open with the message ready. If nothing opens, email contact@ayyan.dev directly.";
-  window.ayMail(`mailto:contact@ayyan.dev?subject=${subject}&body=${body}`);
-});
-
-// Email: phones open the default app, computers open a Gmail draft in a new tab
-window.ayMail = (url) => {
-  if (/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)) { location.href = url; return; }
-  const [path, query = ""] = url.slice(7).split("?");
-  const q = new URLSearchParams(query.replace(/\+/g, "%2B"));
-  const link = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(decodeURIComponent(path)) +
-    "&su=" + encodeURIComponent(q.get("subject") || "") + "&body=" + encodeURIComponent(q.get("body") || "");
-  const tab = window.open(link, "_blank");
-  if (tab) tab.opener = null; else location.href = link;
-};
-document.addEventListener("click", (e) => {
-  const a = e.target.closest && e.target.closest('a[href^="mailto:"]');
-  if (!a || e.defaultPrevented) return;
-  e.preventDefault();
-  window.ayMail(a.getAttribute("href"));
-});
+})();
