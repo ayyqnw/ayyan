@@ -366,4 +366,10 @@ html[data-theme="dark"] .btn-yellow:is(:hover, :focus-visible) { color: #f3e8d4;
 .to-top span { z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   .is-copied { animation: copyPop .32s cubic-bezier(.22, 1.5, .36, 1) !important; }
+  .js .notes.reveal > *, .js .cards.reveal > *, .js .steps.reveal > *, .js .reveal svg g[font-family*="monospace"] text { opacity: 1 !important; transform: none !important; }
 }
+
+/* ---------- projects page: Show more / Show less ---------- */
+.sites-more-wrap { display: flex; justify-content: center; margin: 12px 0 36px; }
+.case.case-in { animation: caseFadeIn .38s cubic-bezier(.22, 1, .36, 1); }
+@keyframes caseFadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
