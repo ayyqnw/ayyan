@@ -1,3 +1,27 @@
+/* Mobile menu: open and close the navigation */
+(() => {
+  const btn = document.querySelector(".menu-toggle");
+  const nav = document.querySelector(".site-nav");
+  if (!btn || !nav) return;
+
+  const setMenu = (open) => {
+    nav.classList.toggle("is-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    btn.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+  };
+  const isOpen = () => nav.classList.contains("is-open");
+
+  btn.addEventListener("click", () => setMenu(!isOpen()));
+  nav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+  document.addEventListener("click", (e) => {
+    if (isOpen() && !nav.contains(e.target) && !btn.contains(e.target)) setMenu(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && isOpen()) { setMenu(false); btn.focus(); }
+  });
+  addEventListener("resize", () => { if (innerWidth > 860) setMenu(false); });
+})();
+
 /* Websites list on projects.html: shows the projects from list.js and jump links */
 (() => {
   const box = document.getElementById("sites");
