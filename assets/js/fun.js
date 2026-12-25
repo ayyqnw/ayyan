@@ -736,14 +736,15 @@
   const mix = (ex, s) => s.concat(ex.flatMap((e) => s.map((t) => e + " " + t)));
   const EXS = ["Oh no!", "Whoa!", "Yikes!", "Uh-oh!", "Mamma mia!", "Oh my!", "Oops!", "Gosh!"], EXH = ["Wow!", "Yay!", "Wahoo!", "Look!", "Hey!", "Cool!", "Nice!", "Super!"];
   const EMERG = (() => {
-    let tz = "";
+    let tz = "", reg = "";
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
-    if (/Karachi/i.test(tz)) return "1122";
-    if (/New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Honolulu|Toronto|Vancouver|Montreal|Edmonton|Winnipeg/i.test(tz)) return "911";
-    if (/London|Dubai|Singapore|Kuala_Lumpur|Hong_Kong|Dublin|Kuwait|Bahrain|Qatar|Muscat/i.test(tz)) return "999";
-    if (/Riyadh/i.test(tz)) return "997";
-    if (/Sydney|Melbourne|Brisbane|Perth|Adelaide/i.test(tz)) return "000";
-    if (/Tokyo|Seoul/i.test(tz)) return "119";
+    try { reg = ((navigator.language || "").split("-")[1] || "").toUpperCase(); } catch (e) {}
+    if (/Karachi/i.test(tz) || reg === "PK") return "1122";
+    if (/New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Honolulu|Toronto|Vancouver|Montreal|Edmonton|Winnipeg/i.test(tz) || reg === "US" || reg === "CA") return "911";
+    if (/London|Dubai|Singapore|Kuala_Lumpur|Hong_Kong|Dublin|Kuwait|Bahrain|Qatar|Muscat/i.test(tz) || /^(GB|AE|SG|MY|HK|IE|KW|BH|QA|OM)$/.test(reg)) return "999";
+    if (/Riyadh/i.test(tz) || reg === "SA") return "997";
+    if (/Sydney|Melbourne|Brisbane|Perth|Adelaide/i.test(tz) || reg === "AU") return "000";
+    if (/Tokyo|Seoul/i.test(tz) || reg === "JP" || reg === "KR") return "119";
     return "112";
   })();
   const SAY = {
