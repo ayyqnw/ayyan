@@ -179,6 +179,14 @@
 
     /* ----- send, and show thank you card ----- */
     let lastMailUrl = "", lastMsgText = "";
+    const resetForm = () => {
+      S = blank();
+      $$("[data-k]", f).forEach((el) => { el.value = S[el.dataset.k] ?? ""; });
+      $("#cbud").value = "";
+      $("#csplit").dataset.ids = "";
+      save();
+      paintItems(); paintChips(); paintBudget();
+    };
     const burstConfetti = () => {
       const box = $("#wconfetti"); if (!box) return;
       const cols = ["#f0836a", "#f6c551", "#2d4a93", "#d3e2c5", "#c2d5e9"];
@@ -195,6 +203,15 @@
         box.appendChild(dot);
       }
     };
+    const openMail = (url) => {
+      if (!url) return;
+      try {
+        if (typeof window.ayMail === "function") window.ayMail(url);
+        else location.href = url;
+      } catch (err) {
+        location.href = url;
+      }
+    };
     f.addEventListener("submit", (e) => {
       e.preventDefault();
       if (step < 5) return $("#wnext").click();
@@ -202,17 +219,18 @@
       clr();
       lastMsgText = build();
       lastMailUrl = "mailto:contact@ayyan.dev?subject=" + encodeURIComponent("Project enquiry from " + S.name.trim()) + "&body=" + encodeURIComponent(lastMsgText.slice(0, 1800).replace(/\r?\n/g, "\r\n"));
-      window.ayMail(lastMailUrl);
-      // start a fresh form and clear the saved draft, then play celebration
-      $("#cagain").click();
+      openMail(lastMailUrl);
+      resetForm();
       $("#wmain").hidden = true;
       const done = $("#wdone");
-      done.hidden = false;
-      done.classList.remove("play"); void done.offsetWidth; done.classList.add("play");
+      if (done) {
+        done.hidden = false;
+        done.classList.remove("play"); void done.offsetWidth; done.classList.add("play");
+      }
       burstConfetti();
       window.dispatchEvent(new Event("mario-coin"));
     });
-    $("#copenagain")?.addEventListener("click", () => { if (lastMailUrl) window.ayMail(lastMailUrl); });
+    $("#copenagain")?.addEventListener("click", () => openMail(lastMailUrl));
     $("#ccopymsg")?.addEventListener("click", async (e) => {
       const b = e.currentTarget, orig = b.textContent;
       if (!lastMsgText) return;
@@ -221,8 +239,8 @@
       setTimeout(() => { b.textContent = orig; b.classList.remove("is-copied"); }, 2200);
     });
     $("#cagain").addEventListener("click", () => {
-      S = blank(); $$("[data-k]", f).forEach((el) => { el.value = S[el.dataset.k] ?? ""; }); $("#cbud").value = ""; $("#csplit").dataset.ids = "";
-      $("#wdone").hidden = true; $("#wmain").hidden = false; paintItems(); paintChips(); paintBudget(); go(0, true);
+      resetForm();
+      $("#wdone").hidden = true; $("#wmain").hidden = false; go(0, true);
     });
 
     paintItems(); paintChips(); paintBudget(); go(step, true, true);
