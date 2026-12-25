@@ -83,33 +83,16 @@
         <div class="wz-two">
           <div class="form-row"><label for="cn">Your name</label><input id="cn" data-k="name" maxlength="100" autocomplete="name" required></div>
           <div class="form-row"><label for="ce">Your email</label><input id="ce" data-k="email" type="email" maxlength="150" autocomplete="email" required></div>
-          <div class="form-row"><label for="cp">WhatsApp / phone</label>
-            <div class="wz-money" style="grid-template-columns:118px 1fr">
-              <select id="cpcode" data-k="pcode" aria-label="Country code">
-                <option value="+92">🇵🇰 +92</option>
-                <option value="+971">🇦🇪 +971</option>
-                <option value="+966">🇸🇦 +966</option>
-                <option value="+44">🇬🇧 +44</option>
-                <option value="+1">🇺🇸 +1</option>
-                <option value="+91">🇮🇳 +91</option>
-                <option value="+61">🇦🇺 +61</option>
-                <option value="+49">🇩🇪 +49</option>
-                <option value="+33">🇫🇷 +33</option>
-                <option value="+90">🇹🇷 +90</option>
-                <option value="+974">🇶🇦 +974</option>
-                <option value="+965">🇰🇼 +965</option>
-                <option value="+968">🇴🇲 +968</option>
-                <option value="+973">🇧🇭 +973</option>
-                <option value="+60">🇲🇾 +60</option>
-                <option value="+">Other</option>
-              </select>
-              <input id="cp" data-k="phone" type="tel" maxlength="24" autocomplete="tel-national" placeholder="3xx xxxxxxx">
-            </div>
-          </div>
           <div class="form-row"><label for="cco">Country</label><input id="cco" data-k="country" list="country-list" maxlength="60" autocomplete="country-name" placeholder="e.g. Pakistan">
             <datalist id="country-list"><option value="Pakistan"><option value="United Arab Emirates"><option value="Saudi Arabia"><option value="United Kingdom"><option value="United States"><option value="Canada"><option value="India"><option value="Australia"><option value="Germany"><option value="France"><option value="Turkey"><option value="Qatar"><option value="Kuwait"><option value="Oman"><option value="Bahrain"><option value="Malaysia"></datalist>
           </div>
           <div class="form-row"><label for="cc">City</label><input id="cc" data-k="city" maxlength="60" autocomplete="address-level2" placeholder="e.g. Daska, Lahore"></div>
+          <div class="form-row" style="grid-column:1/-1"><label for="cp">WhatsApp / phone</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span id="cpcode" aria-live="polite" style="flex:none;min-width:64px;text-align:center;padding:12px 10px;border:2px solid var(--navy);border-radius:12px;background:var(--cream);color:var(--navy);font:800 14px/1 var(--sans,system-ui,sans-serif)">+92</span>
+              <input id="cp" data-k="phone" type="tel" maxlength="24" autocomplete="tel-national" placeholder="3xx xxxxxxx" style="flex:1">
+            </div>
+          </div>
         </div>
         <div class="wz-group"><span class="wz-lbl">Best way to reply</span>
           <div class="wz-chips" data-chip="reply"><button type="button" data-v="Email">Email</button><button type="button" data-v="WhatsApp">WhatsApp</button><button type="button" data-v="Phone call">Phone call</button></div></div>
@@ -210,7 +193,7 @@
 <script src="assets/js/site.js?v=33" defer></script>
 <script src="assets/js/modal.js?v=33" defer></script>
 <script src="assets/js/extras.js?v=4" defer></script>
-<script src="assets/js/forms.js?v=45" defer></script>
+<script src="assets/js/forms.js?v=46" defer></script>
 <script src="assets/js/fun.js?v=42" defer></script><script src="assets/js/mario.js?v=26" defer></script><script src="assets/js/themes.js?v=28" defer></script>
 </body>
 </html>
