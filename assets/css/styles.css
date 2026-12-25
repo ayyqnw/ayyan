@@ -617,3 +617,17 @@ button.chip[aria-pressed="true"] { background-size: 100% 100%; }
 
 /* Mobile fix: no sideways scrolling on any page */
 html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
+/* computers: footer "Back to top" button only. Phones and tablets: round arrow only. */
+@media (min-width: 861px) { .to-top { display: none !important; } }
+@media (max-width: 860px) { .site-footer .footer-bottom .top-link { display: none; } }
+
+/* blurry footer that slides over the page */
+#main { overflow-anchor: none; }
+html:root .site-footer.site-footer.site-footer { z-index: 2; background: rgba(14, 14, 14, .74); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+/* phones and tablets: lighter effects so the page does not lag */
+@media (max-width: 860px), (pointer: coarse) {
+  html:root .site-footer.site-footer.site-footer { background: #141414; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .site-header, .site-nav, .footer-main, .note[data-modal]::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .site-header, .site-nav { background: var(--cream) !important; }
+  .site-footer::before, .case .polaroid { animation: none !important; }
+}

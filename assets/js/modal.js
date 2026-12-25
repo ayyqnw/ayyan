@@ -67,7 +67,7 @@
       b: [`<p class="lead">${esc(d.i)}</p>`, `<ul class="pledge">${d.p.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`,
           d.tools.length ? `<div><b class="mdl-sub">Tools people use</b><div class="mdl-links">${d.tools.map(link).join("")}</div></div>` : "",
           `<div><b class="mdl-sub">Read it from the original source</b><div class="mdl-links">${d.learn.map(link).join("")}</div></div>`,
-          `<div class="btn-row"><a class="btn btn-coral" href="/contact#note">Start a project</a></div>`] };
+          `<div class="btn-row"><a class="btn btn-coral" href="contact.html#note">Start a project</a></div>`] };
     const title = el.querySelector("h3,h2")?.textContent.trim() || "";
     const tags = [...el.querySelectorAll(".tags span")].map((s) => `<span class="chip fill-yellow">${esc(s.textContent)}</span>`).join("");
     const live = el.dataset.url ? `<a class="btn btn-coral" href="${esc(el.dataset.url)}" target="_blank" rel="noopener noreferrer">Visit live site ↗</a>` : "";
@@ -75,7 +75,7 @@
       h: `<span class="eyebrow">${esc(el.querySelector(".eyebrow")?.textContent || "Project")}</span><h2 id="mdl-title">${esc(title)}</h2>`,
       b: [el.querySelector(".note-photo") ? `<div class="mdl-pic">${el.querySelector(".note-photo").innerHTML}</div>` : "",
           `<p class="lead">${esc(el.querySelector("p")?.textContent || "")}</p>`, tags ? `<div class="chips">${tags}</div>` : "",
-          `<div class="btn-row">${live}<a class="btn btn-line" href="/projects">See all projects →</a></div>`] };
+          `<div class="btn-row">${live}<a class="btn btn-line" href="projects.html">See all projects →</a></div>`] };
   }
 
   function open(el) {

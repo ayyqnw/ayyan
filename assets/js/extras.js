@@ -53,10 +53,9 @@
   /* home page: website cards come from the list below (picture of the home page) */
   const host = document.getElementById("home-sites");
   if (host) {
-    const DEF = [{ name: "A. brands", url: "https://abrand.gt.tc", tags: "HTML, CSS, JavaScript", description: "A bright, hand-crafted website for a men's tailoring shop in Daska, with services and rates, a gallery, the shop's story and contact details." },
-                 { name: "Aslam Tailor", url: "https://aslamtailor.gt.tc", tags: "HTML, CSS, JavaScript", description: "A website for a tailoring business, built to be clear, fast and easy to use on a phone." }];
+    const DEF = window.AY_PROJECTS || [];
     const safe = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
-    const img = (s) => (/^(https?:\/\/|uploads\/)/i.test(s.image_url || "") ? s.image_url : "https://s.wordpress.com/mshots/v1/" + encodeURIComponent(s.url) + "?w=1000&h=650");
+    const img = (s) => (/^(https?:\/\/|uploads\/|assets\/)/i.test(s.image || "") ? s.image : "https://s.wordpress.com/mshots/v1/" + encodeURIComponent(s.url) + "?w=1000&h=650");
     const cols = ["yellow", "blue", "sage", "coral"];
     const build = (list) => {
       list.filter((s) => safe(s.url)).reverse().forEach((s, n, arr) => {

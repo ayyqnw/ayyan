@@ -180,6 +180,9 @@
       // Open a ready email draft
       const url = "mailto:contact@ayyan.dev?subject=" + encodeURIComponent("Project enquiry from " + S.name.trim()) + "&body=" + encodeURIComponent(build().slice(0, 1800).replace(/\r?\n/g, "\r\n"));
       window.ayMail(url);
+      // start a fresh form and clear the saved draft
+      $("#cagain").click();
+      $("#wmain").hidden = true; $("#wdone").hidden = false;
     });
     $("#cagain").addEventListener("click", () => {
       S = blank(); $$("[data-k]", f).forEach((el) => { el.value = S[el.dataset.k] ?? ""; }); $("#cbud").value = ""; $("#csplit").dataset.ids = "";

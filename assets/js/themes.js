@@ -59,4 +59,17 @@
   document.addEventListener("click", () => open(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
   sync();
+
+  /* Hide the palette and sound buttons while scrolling, so they do not cover the content. */
+  const style = document.createElement("style");
+  style.textContent = ".tm-btn,.mx-dock{transition:transform .25s ease,opacity .25s ease,visibility .25s}" +
+    "html.is-scrolling .tm-btn,html.is-scrolling .mx-dock{opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-90px)}";
+  document.head.appendChild(style);
+  let timer;
+  addEventListener("scroll", () => {
+    if (panel.classList.contains("open")) return;
+    root.classList.add("is-scrolling");
+    clearTimeout(timer);
+    timer = setTimeout(() => root.classList.remove("is-scrolling"), 700);
+  }, { passive: true });
 })();

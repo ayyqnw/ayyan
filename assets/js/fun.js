@@ -163,9 +163,11 @@
     const top = H - G - rows.length * P - dino.y;
     rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === "X") ctx.fillRect(dino.x + i * P, top + j * P, P, P); });
   };
+  let footSeen = !window.IntersectionObserver;
+  if (foot && window.IntersectionObserver) new IntersectionObserver((e) => { footSeen = e[0].isIntersecting; }).observe(foot);
   const frame = (t) => {
     requestAnimationFrame(frame);
-    if (document.hidden || !foot) { last = t; return; }
+    if (document.hidden || !foot || !footSeen) { last = t; return; }
     const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
     speed = Math.min(420, speed + dt * 2);
     const mv = speed * dt; ground = (ground + mv) % 24; dist += mv;
@@ -762,6 +764,42 @@
   const hsay = (t, force) => { const n = performance.now(); if (!force && n - lastSay < 6000) return; lastSay = n;
     bub.textContent = t || pickOf(SAY.idle);
     bub.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => bub.classList.remove("on"), 2600); };
+  /* ---------- Mario tour guide: hints about things the visitor has not tried yet ---------- */
+  (() => {
+    const KEY = "ayyan-tour", root = document.documentElement;
+    let seen = {};
+    try { seen = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) {} };
+    const say = (text) => { if (document.hidden) return; hsay(text, true); clearTimeout(sayT); sayT = setTimeout(() => bub.classList.remove("on"), 4500); lastSay = performance.now(); };
+    const found = (key, text) => { if (seen[key]) return; seen[key] = 1; keep(); setTimeout(() => say(text), 700); };
+    const page = document.body.dataset.page;
+    seen["p-" + page] = 1; keep();
+    const HINTS = [
+      ["skin", "Did you try a new theme? Tap the paint button!"],
+      ["dark", "Pull the cord at the top to switch the light!"],
+      ["p-services", "Have you seen the Services page?"],
+      ["p-projects", "Go and see the Projects page!"],
+      ["p-about", "Who is Ayyan? Check the About page."],
+      ["p-contact", "Have you seen the Contact page?"],
+      ["drag", "You can drag me and drop me anywhere!"],
+      ["end", "Scroll to the very end for a surprise!"],
+    ];
+    new MutationObserver((list) => list.forEach((m) => {
+      if (m.attributeName === "data-skin") found("skin", "Wow, nice theme! You found it!");
+      else found("dark", "Lights switched! Great job!");
+    })).observe(root, { attributes: true, attributeFilter: ["data-skin", "data-theme"] });
+    let from = null;
+    hero.addEventListener("pointerdown", (e) => { from = [e.clientX, e.clientY]; });
+    addEventListener("pointerup", (e) => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 30) found("drag", "Wheee! That was fun!"); from = null; });
+    addEventListener("scroll", () => { if (!seen.end && scrollY + innerHeight >= root.scrollHeight - 4) found("end", "You reached the end. Well done!"); }, { passive: true });
+    let i = 0;
+    const next = () => {
+      const left = HINTS.filter(([k]) => !seen[k]);
+      say(left.length ? left[i++ % left.length][1] : "You explored everything. You are a pro!");
+      if (left.length) setTimeout(next, 18000);
+    };
+    setTimeout(next, 4000);
+  })();
   /* Mario activities on a button: dance, spin, stomp, look around, sleep (wakes up when the mouse moves) */
   const moves = async (gx, gy, dir, b) => {
     const r = Math.random();
@@ -1197,6 +1235,7 @@
   };
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   (async () => {
+    if (matchMedia("(max-width: 860px), (pointer: coarse)").matches) return; /* no vehicles on phones */
     await wait(3000);
     let bag = ["boat", "rocket", "van", "heli", "car", "plane", "bike"], last = ""; /* first round: car, bike, plane, rocket, boat; after that random order */
     for (;;) {
