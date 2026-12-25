@@ -62,10 +62,11 @@ document.querySelectorAll("[data-copy]").forEach((button) => {
     try {
       await navigator.clipboard.writeText(button.dataset.copy);
       button.textContent = "Copied ✓";
+      button.classList.remove("is-copied"); void button.offsetWidth; button.classList.add("is-copied");
     } catch (err) {
       button.textContent = button.dataset.copy;
     }
-    setTimeout(() => { button.textContent = original; }, 2200);
+    setTimeout(() => { button.textContent = original; button.classList.remove("is-copied"); }, 2200);
   });
 });
 
