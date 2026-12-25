@@ -19,7 +19,7 @@
 <meta property="og:url" content="https://ayyan.dev/contact"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=41">
-<link rel="stylesheet" href="assets/css/fun.css?v=28"><link rel="stylesheet" href="assets/css/mario.css?v=28"><link rel="stylesheet" href="assets/css/more.css?v=30"></head>
+<link rel="stylesheet" href="assets/css/fun.css?v=28"><link rel="stylesheet" href="assets/css/mario.css?v=28"><link rel="stylesheet" href="assets/css/more.css?v=32"></head>
 <body data-page="contact">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="header-inner">
@@ -83,13 +83,20 @@
         <div class="wz-two">
           <div class="form-row"><label for="cn">Your name</label><input id="cn" data-k="name" maxlength="100" autocomplete="name" required></div>
           <div class="form-row"><label for="ce">Your email</label><input id="ce" data-k="email" type="email" maxlength="150" autocomplete="email" required></div>
-          <div class="form-row"><label for="cco">Country</label><input id="cco" data-k="country" list="country-list" maxlength="60" autocomplete="country-name" placeholder="e.g. Pakistan">
-            <datalist id="country-list"><option value="Pakistan"><option value="United Arab Emirates"><option value="Saudi Arabia"><option value="United Kingdom"><option value="United States"><option value="Canada"><option value="India"><option value="Australia"><option value="Germany"><option value="France"><option value="Turkey"><option value="Qatar"><option value="Kuwait"><option value="Oman"><option value="Bahrain"><option value="Malaysia"></datalist>
+          <div class="form-row wz-cpick"><label for="cco">Country</label>
+            <div class="wz-cbox">
+              <input id="cco" data-k="country" type="text" maxlength="60" autocomplete="off" placeholder="Search or pick country..." role="combobox" aria-expanded="false" aria-controls="ccolist" aria-autocomplete="list">
+              <button type="button" class="wz-carr" id="ccoarr" aria-label="Show countries">▾</button>
+              <ul class="wz-clist" id="ccolist" role="listbox" hidden></ul>
+            </div>
           </div>
           <div class="form-row"><label for="cc">City</label><input id="cc" data-k="city" maxlength="60" autocomplete="address-level2" placeholder="e.g. Daska, Lahore"></div>
           <div class="form-row" style="grid-column:1/-1"><label for="cp">WhatsApp / phone</label>
-            <div style="display:flex;gap:8px;align-items:center">
-              <span id="cpcode" aria-live="polite" style="flex:none;min-width:64px;text-align:center;padding:12px 10px;border:2px solid var(--navy);border-radius:12px;background:var(--cream);color:var(--navy);font:800 14px/1 var(--sans,system-ui,sans-serif)">+92</span>
+            <div class="wz-phone-row">
+              <div class="wz-dbox">
+                <button type="button" class="wz-dbtn" id="cpcode" aria-expanded="false" aria-controls="cpcodelist" aria-label="Change country dial code">🇵🇰 +92 ▾</button>
+                <ul class="wz-clist wz-dlist" id="cpcodelist" role="listbox" hidden></ul>
+              </div>
               <input id="cp" data-k="phone" type="tel" maxlength="24" autocomplete="tel-national" placeholder="3xx xxxxxxx" style="flex:1">
             </div>
           </div>
@@ -193,7 +200,7 @@
 <script src="assets/js/site.js?v=33" defer></script>
 <script src="assets/js/modal.js?v=33" defer></script>
 <script src="assets/js/extras.js?v=4" defer></script>
-<script src="assets/js/forms.js?v=46" defer></script>
-<script src="assets/js/fun.js?v=42" defer></script><script src="assets/js/mario.js?v=26" defer></script><script src="assets/js/themes.js?v=28" defer></script>
+<script src="assets/js/forms.js?v=48" defer></script>
+<script src="assets/js/fun.js?v=43" defer></script><script src="assets/js/mario.js?v=26" defer></script><script src="assets/js/themes.js?v=28" defer></script>
 </body>
 </html>
