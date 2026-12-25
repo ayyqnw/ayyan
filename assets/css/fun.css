@@ -204,6 +204,8 @@ html[data-theme="dark"] .site-footer { --navy: #0d0d0d; background: #0d0d0d; }
 html[data-theme="dark"] .cta { background: #0d0d0d; }
 html[data-theme="dark"] .btn-blue { background: var(--yellow); color: #1e2548; }
 html[data-theme="dark"] .btn-line { color: #f3e8d4; border-color: #f3e8d4; }
+html[data-theme="dark"] :is(.card, .note, .tile, .mdl-panel, .wz-done) .btn-line { color: var(--navy); border-color: var(--navy); }
+html[data-theme="dark"] :is(.card, .note, .tile, .mdl-panel, .wz-done) .btn-line:is(:hover, :focus-visible) { color: var(--cream); }
 html[data-theme="dark"] .site-nav a { color: #f3e8d4; }
 html[data-theme="dark"] .site-nav a:hover, html[data-theme="dark"] .site-nav a:focus-visible { color: #1e2548; }
 @media (min-width: 861px) {
@@ -373,3 +375,8 @@ html[data-theme="dark"] .btn-yellow:is(:hover, :focus-visible) { color: #f3e8d4;
 .sites-more-wrap { display: flex; justify-content: center; margin: 12px 0 36px; }
 .case.case-in { animation: caseFadeIn .38s cubic-bezier(.22, 1, .36, 1); }
 @keyframes caseFadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* ---------- mobile GPU relief: skip heavy footer blur on phones ---------- */
+@media (max-width: 860px), (pointer: coarse) {
+  .site-footer::before { filter: none; opacity: .55; }
+}
