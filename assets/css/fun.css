@@ -326,5 +326,44 @@ html[data-theme="dark"] .btn-yellow:is(:hover, :focus-visible) { color: #f3e8d4;
 @keyframes hfB { 0% { visibility: hidden; } 50% { visibility: visible; } }
 .pxhero.air .hf.a, .pxhero.air .hf.b { visibility: hidden !important; }
 .pxhero.air .hf.j { visibility: visible !important; }
-.btn.h-on { translate: 0 2px; scale: 1 .985; }
+  .btn.h-on { translate: 0 2px; scale: 1 .985; }
 @media (max-width: 560px) { .pxhero { width: 24px; height: 30px; } }
+
+/* ---------- polish: clean button resting wave (no dark oval peeking at bottom) ---------- */
+.btn::before { top: 112% !important; }
+.btn:hover::before, .btn:focus-visible::before { top: 100% !important; }
+
+/* ---------- staggered scroll reveal for cards, notes and steps ---------- */
+.js .notes.reveal > *, .js .cards.reveal > *, .js .steps.reveal > * { opacity: 0; transform: translateY(20px); transition: opacity .55s ease, transform .55s cubic-bezier(.22, 1, .36, 1); }
+.js .notes.reveal.in > *, .js .cards.reveal.in > *, .js .steps.reveal.in > * { opacity: 1; transform: none; }
+.js .reveal.in > :nth-child(2) { transition-delay: .08s; }
+.js .reveal.in > :nth-child(3) { transition-delay: .16s; }
+.js .reveal.in > :nth-child(4) { transition-delay: .24s; }
+.js .reveal.in > :nth-child(5) { transition-delay: .32s; }
+.js .reveal.in > :nth-child(6) { transition-delay: .4s; }
+
+/* ---------- idea.php code window line-by-line fade-in ---------- */
+.js .reveal svg g[font-family*="monospace"] text { opacity: 0; transform: translateX(-8px); transition: opacity .4s ease, transform .4s ease; }
+.js .reveal.in svg g[font-family*="monospace"] text { opacity: 1; transform: none; }
+.js .reveal.in svg g[font-family*="monospace"] text:nth-child(n+3) { transition-delay: .1s; }
+.js .reveal.in svg g[font-family*="monospace"] text:nth-child(n+5) { transition-delay: .2s; }
+.js .reveal.in svg g[font-family*="monospace"] text:nth-child(n+7) { transition-delay: .3s; }
+.js .reveal.in svg g[font-family*="monospace"] text:nth-child(n+9) { transition-delay: .4s; }
+.js .reveal.in svg g[font-family*="monospace"] text:nth-child(n+11) { transition-delay: .5s; }
+
+/* ---------- subtle hero polaroid hover lift ---------- */
+.hero-photo .polaroid, .hero-collage .polaroid { transition: transform .4s cubic-bezier(.22, 1, .36, 1), box-shadow .4s ease; }
+.hero-photo .polaroid:hover, .hero-collage .polaroid:hover { transform: translateY(-6px) rotate(0deg) !important; box-shadow: 0 22px 34px -18px rgba(30, 37, 72, .45); }
+
+/* ---------- copy button pop feedback ---------- */
+.is-copied { animation: copyPop .32s cubic-bezier(.22, 1.5, .36, 1); background: var(--sage) !important; color: #1e2548 !important; border-color: #1e2548 !important; }
+@keyframes copyPop { 0% { transform: scale(.92); } 60% { transform: scale(1.07); } 100% { transform: scale(1); } }
+
+/* ---------- back-to-top circular scroll progress ring (mobile) ---------- */
+.to-top { border: 0 !important; background: conic-gradient(var(--coral) var(--sp, 0deg), rgba(252, 246, 233, .28) 0) !important; padding: 3px !important; }
+.to-top::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: rgba(30, 37, 72, .9); z-index: 0; transition: background-color .25s ease; }
+.to-top:hover::before { background: var(--coral); }
+.to-top span { z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .is-copied { animation: copyPop .32s cubic-bezier(.22, 1.5, .36, 1) !important; }
+}
