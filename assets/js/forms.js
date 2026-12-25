@@ -203,14 +203,22 @@
         box.appendChild(dot);
       }
     };
+    const gmailUrl = (mailto) => {
+      try {
+        const [path, query = ""] = mailto.slice(7).split("?");
+        const q = new URLSearchParams(query.replace(/\+/g, "%2B"));
+        return "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(decodeURIComponent(path)) +
+          "&su=" + encodeURIComponent(q.get("subject") || "") + "&body=" + encodeURIComponent(q.get("body") || "");
+      } catch (e) { return mailto; }
+    };
+    const isMob = () => /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
     const openMail = (url) => {
       if (!url) return;
-      try {
-        if (typeof window.ayMail === "function") window.ayMail(url);
-        else location.href = url;
-      } catch (err) {
-        location.href = url;
-      }
+      if (isMob()) { location.href = url; return; }
+      const g = gmailUrl(url);
+      let tab = null;
+      try { tab = window.open(g, "_blank", "noopener"); } catch (e) {}
+      if (!tab) { location.href = url; }
     };
     f.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -219,6 +227,8 @@
       clr();
       lastMsgText = build();
       lastMailUrl = "mailto:contact@ayyan.dev?subject=" + encodeURIComponent("Project enquiry from " + S.name.trim()) + "&body=" + encodeURIComponent(lastMsgText.slice(0, 1800).replace(/\r?\n/g, "\r\n"));
+      const again = $("#copenagain");
+      if (again) again.href = isMob() ? lastMailUrl : gmailUrl(lastMailUrl);
       openMail(lastMailUrl);
       resetForm();
       $("#wmain").hidden = true;
@@ -230,7 +240,6 @@
       burstConfetti();
       window.dispatchEvent(new Event("mario-coin"));
     });
-    $("#copenagain")?.addEventListener("click", () => openMail(lastMailUrl));
     $("#ccopymsg")?.addEventListener("click", async (e) => {
       const b = e.currentTarget, orig = b.textContent;
       if (!lastMsgText) return;
