@@ -21,9 +21,9 @@
     <div class="btn-row"><a class="btn btn-coral" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Visit live site ↗</a></div></div></article>`;
   };
 
-  const soon = `<article class="case"><figure class="polaroid"><img src="${FALLBACK}" alt="" width="320" height="200"><figcaption>Coming soon</figcaption></figure>
-    <div><h2>Your project</h2><p class="lead">This space is free for the next project. It could be yours.</p>
-    <div class="btn-row"><a class="btn btn-coral" href="contact.html#note">Start a project</a></div></div></article>`;
+  const soon = `<article class="case"><figure class="polaroid"><img src="${FALLBACK}" alt="" width="320" height="200"><figcaption>Open slot · Your turn</figcaption></figure>
+    <div><h2>Your project could be right here.</h2><p class="lead">Want a website, web app or shop that makes people stop and reach out? This space is waiting for your brand.</p>
+    <div class="btn-row"><a class="btn btn-coral" href="contact.html#note">Start your project →</a></div></div></article>`;
 
   box.innerHTML = list.map(card).join("") + soon;
   box.querySelectorAll("img").forEach((im) => im.addEventListener("error", () => { im.src = FALLBACK; }, { once: true }));
