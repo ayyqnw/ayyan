@@ -735,12 +735,23 @@
   const pickOf = (a) => a[Math.floor(Math.random() * a.length)];
   const mix = (ex, s) => s.concat(ex.flatMap((e) => s.map((t) => e + " " + t)));
   const EXS = ["Oh no!", "Whoa!", "Yikes!", "Uh-oh!", "Mamma mia!", "Oh my!", "Oops!", "Gosh!"], EXH = ["Wow!", "Yay!", "Wahoo!", "Look!", "Hey!", "Cool!", "Nice!", "Super!"];
+  const EMERG = (() => {
+    let tz = "";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    if (/Karachi/i.test(tz)) return "1122";
+    if (/New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Honolulu|Toronto|Vancouver|Montreal|Edmonton|Winnipeg/i.test(tz)) return "911";
+    if (/London|Dubai|Singapore|Kuala_Lumpur|Hong_Kong|Dublin|Kuwait|Bahrain|Qatar|Muscat/i.test(tz)) return "999";
+    if (/Riyadh/i.test(tz)) return "997";
+    if (/Sydney|Melbourne|Brisbane|Perth|Adelaide/i.test(tz)) return "000";
+    if (/Tokyo|Seoul/i.test(tz)) return "119";
+    return "112";
+  })();
   const SAY = {
     idle: mix(EXH, ["Click here!", "Click me!", "Press this!", "Try me!", "Tap here!", "Psst, over here!", "Don't be shy!", "It's-a me, Mario!", "I like this one!", "Hello, visitor!", "Nice website, right?", "Ayyan built this!", "Need a website? Say hi in Contact!", "This button looks yummy!", "Is this a trampoline?", "I need more coins!", "Let's-a go!", "Boing boing!", "Watch me jump!", "This is my house now.", "Look, no hands!", "Who moved my mushroom?", "I'm not lost, I'm exploring!", "Try the dark mode!", "Any pasta here?", "Free hugs for buttons!", "I love this page!", "Can I get a high five?", "Stay a while, friend!", "My feet hurt a bit...", "Is it lunch yet?", "Scroll down, there is more!", "Check the Projects page!", "I jumped 100 times today!", "Another button, another jump!", "I wonder what is below...", "Pizza or burger?", "I can see your mouse!", "Do you like this website?", "Try clicking a button!", "Keep scrolling, friend!", "Buttons are my trampoline!", "I could use a coin or two!"]),
     car: mix(EXH, ["A car is coming!", "Beep beep, here it comes!", "Is that a taxi?", "That car is so shiny!", "Please drive slowly, driver!", "Is that a Suzuki?", "I hope the driver can see me!", "Vroom vroom, so loud!", "Who is driving that car?", "Where is it going so fast?", "I need a ride too!", "Mind the road, please!", "The car is parking on a button!", "Can I sit inside?"]),
-    collide: mix(EXS, ["The car hit me!", "That car did not stop!", "Ouch, my head!", "Watch where you drive!", "I am flying!", "That was not a parking spot!", "Somebody call 1122!", "My hat is gone!", "I need a doctor!", "The driver forgot the brakes!", "Is the driver okay?", "Please call 1122!", "I saw stars!", "That was a big bump!"]),
+    collide: mix(EXS, ["The car hit me!", "That car did not stop!", "Ouch, my head!", "Watch where you drive!", "I am flying!", "That was not a parking spot!", `Somebody call ${EMERG}!`, "My hat is gone!", "I need a doctor!", "The driver forgot the brakes!", "Is the driver okay?", `Please call ${EMERG}!`, "I saw stars!", "That was a big bump!"]),
     back: mix(EXH, ["I am okay!", "Just a small bump!", "I am back!", "That was a close one!", "Nothing broken, I think!", "Watch the road, driver!", "I am fine, thanks!", "Please drive safely!", "My hat is still here!", "I need an ice pack!", "What a day!", "Let's-a try again!", "No more cars for me today!"]),
-    crash: mix(EXS, ["Can I call 1122?", "Should I call 1122?", "Calling 1122 right now!", "1122, please come fast!", "Is everyone okay?", "Please stay calm!", "Is anybody hurt?", "Help is coming!", "I am dialing 1122!", "That was a big crash!", "We need help here!", "Rescue 1122 is on the way!", "Please move away, it is dangerous!", "Let me check on the driver!", "Stay back, everyone!"]),
+    crash: mix(EXS, [`Can I call ${EMERG}?`, `Should I call ${EMERG}?`, `Calling ${EMERG} right now!`, `${EMERG}, please come fast!`, "Is everyone okay?", "Please stay calm!", "Is anybody hurt?", "Help is coming!", `I am dialing ${EMERG}!`, "That was a big crash!", "We need help here!", `Rescue ${EMERG} is on the way!`, "Please move away, it is dangerous!", "Let me check on the driver!", "Stay back, everyone!"]),
     tow: mix(EXH, ["The tow truck is here!", "Tow truck to the rescue!", "Thank you, tow truck!", "Good job, helpers!", "That truck is so strong!", "It will take the car away!", "Nice teamwork!", "The road will be clear soon!", "Look at that big hook!", "Heroes of the road!", "What a fast rescue!", "Safe at last!", "Well done, everyone!"]),
     bike: mix(EXH, ["A bike is coming!", "Dhak dhak, I hear it!", "Please wear a helmet!", "That bike is so fast!", "Make way for the bike!", "Excuse me, rider!", "What a loud engine!", "Can I have a ride?", "Slow down a little, rider!", "Is that a Bullet bike?", "Nice wheelie!", "Hold on tight, rider!", "That bike is heavy!"]),
     dodge: mix(EXS, ["Moving over, sorry!", "I will step aside!", "That was my spot, but okay!", "Excuse me, coming through!", "Let me jump away!", "Safety first!", "I am out of here!", "Better safe than sorry!", "See you on the next button!", "Making some room for you!", "Not today, vehicle!", "I will wait over there!", "Jumping away now!"]),
@@ -1101,7 +1112,7 @@
     pEject: ["I am jumping out!", "Eject! Eject!", "Goodbye, my plane!", "Out I go!"],
     pChute: ["Wheee! I am flying!", "The parachute opened!", "Nice view from here!", "Please catch me!"],
     pLand: ["I am safe!", "My poor plane...", "Where is my hat?", "I will take the bus next time."],
-    pThanks: ["Thank you, 1122!", "Take me home, please!", "You are real heroes!"],
+    pThanks: [`Thank you, ${EMERG}!`, "Take me home, please!", "You are real heroes!"],
     rCount: ["Ten, nine, eight...", "Start the engine!", "To the moon!", "Ground control, I am ready!"],
     rFail: ["Oh no, engine trouble!", "Abort! Abort!", "Something is wrong!"],
     rWin: ["I reached space!", "Hello, stars!", "Mission done!"],
