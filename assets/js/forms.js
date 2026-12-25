@@ -36,9 +36,11 @@
       [/Cairo/i, "Egypt"], [/Johannesburg/i, "South Africa"], [/Sao_Paulo/i, "Brazil"],
       [/Mexico_City/i, "Mexico"], [/Jakarta/i, "Indonesia"], [/Manila/i, "Philippines"],
     ];
+    const LANG_COUNTRY = { PK: "Pakistan", AE: "United Arab Emirates", SA: "Saudi Arabia", GB: "United Kingdom", US: "United States", CA: "Canada", IN: "India", AU: "Australia", DE: "Germany", FR: "France", TR: "Turkey", QA: "Qatar", KW: "Kuwait", OM: "Oman", BH: "Bahrain", MY: "Malaysia", SG: "Singapore", IT: "Italy", ES: "Spain", NL: "Netherlands", CH: "Switzerland", SE: "Sweden", NO: "Norway", DK: "Denmark", IE: "Ireland", NZ: "New Zealand", JP: "Japan", KR: "South Korea", CN: "China", BD: "Bangladesh", EG: "Egypt", ZA: "South Africa", BR: "Brazil", MX: "Mexico", ID: "Indonesia", PH: "Philippines" };
     const detectCountry = () => {
       for (const [re, name] of TZ_COUNTRY) if (re.test(tz)) return name;
-      return "Pakistan";
+      const reg = ((navigator.language || "").split("-")[1] || "").toUpperCase();
+      return LANG_COUNTRY[reg] || "Pakistan";
     };
     const DEF_COUNTRY = detectCountry();
     const DEF_CUR = DEF_COUNTRY === "Pakistan" ? "PKR" : DEF_COUNTRY === "United Kingdom" ? "GBP" : DEF_COUNTRY === "United Arab Emirates" ? "AED" : DEF_COUNTRY === "Saudi Arabia" ? "SAR" : /Germany|France|Italy|Spain|Netherlands|Ireland/.test(DEF_COUNTRY) ? "EUR" : "USD";
