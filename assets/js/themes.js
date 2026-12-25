@@ -42,9 +42,26 @@
     sync();
     if (!silent) window.dispatchEvent(new Event("mario-coin"));
   };
-  const open = (v) => { panel.classList.toggle("open", v); btn.setAttribute("aria-expanded", String(v)); };
+  const open = (v) => { panel.classList.toggle("open", v); btn.setAttribute("aria-expanded", String(v)); if (v) hideHint(); };
 
-  btn.addEventListener("click", (e) => { e.stopPropagation(); open(!panel.classList.contains("open")); });
+  /* Pointer cloud ("HERE!!!") shown above the theme button when Mario mentions themes */
+  const hint = document.createElement("button");
+  hint.type = "button"; hint.className = "tm-hint"; hint.setAttribute("aria-label", "Change theme here");
+  hint.innerHTML = '<span>HERE!!!</span><i aria-hidden="true"></i>';
+  document.body.append(hint);
+  let hintTimer;
+  const hideHint = () => { clearTimeout(hintTimer); hint.classList.remove("on"); };
+  const showHint = () => {
+    if (panel.classList.contains("open")) return;
+    root.classList.remove("is-scrolling");
+    hint.classList.remove("on"); void hint.offsetWidth; hint.classList.add("on");
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(hideHint, 5200);
+  };
+  hint.addEventListener("click", (e) => { e.stopPropagation(); hideHint(); open(true); });
+  addEventListener("ayyan-theme-hint", showHint);
+
+  btn.addEventListener("click", (e) => { e.stopPropagation(); hideHint(); open(!panel.classList.contains("open")); });
   panel.addEventListener("click", (e) => {
     e.stopPropagation();
     const sw = e.target.closest(".tm-sw"); if (sw) return apply(sw.dataset.k);
@@ -69,10 +86,21 @@
     ".mx-dock{animation:dockSlideIn .55s cubic-bezier(.22,1,.36,1) .24s backwards}" +
     "html.is-scrolling .tm-btn{opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-96px)}" +
     "html.is-scrolling .mx-dock{opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-220px)}" +
+    ".tm-hint{position:fixed;left:8px;bottom:122px;z-index:62;display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border:2.5px solid #1e2548;border-radius:999px;background:#fcf6e9;color:#1e2548;font:900 12.5px/1 system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 4px 0 #1e2548;cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px) scale(.82);transition:opacity .3s ease,transform .4s cubic-bezier(.22,1.4,.36,1),visibility .3s ease}" +
+    ".tm-hint::before,.tm-hint::after{content:'';position:absolute;background:#fcf6e9;border:2.5px solid #1e2548;border-radius:50%;z-index:-1}" +
+    ".tm-hint::before{width:22px;height:22px;left:10px;top:-11px;border-bottom-color:transparent;border-right-color:transparent;transform:rotate(25deg)}" +
+    ".tm-hint::after{width:18px;height:18px;right:12px;top:-9px;border-bottom-color:transparent;border-left-color:transparent;transform:rotate(-20deg)}" +
+    ".tm-hint i{position:absolute;left:21px;bottom:-8px;width:12px;height:12px;background:#fcf6e9;border-right:2.5px solid #1e2548;border-bottom:2.5px solid #1e2548;transform:rotate(45deg)}" +
+    ".tm-hint span{position:relative;z-index:1;color:#1e2548}" +
+    ".tm-hint.on{opacity:1;visibility:visible;pointer-events:auto;transform:none;animation:tmHintBob 1.2s ease-in-out .35s infinite}" +
+    "@keyframes tmHintBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}" +
+    "@media (max-width:560px){.tm-hint{bottom:118px;left:8px}}" +
     "@media (prefers-reduced-motion: reduce){" +
       ".tm-btn,.mx-dock{transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .28s ease,visibility .38s ease !important}" +
       ".tm-btn{animation:dockSlideIn .55s cubic-bezier(.22,1,.36,1) .12s backwards !important}" +
       ".mx-dock{animation:dockSlideIn .55s cubic-bezier(.22,1,.36,1) .24s backwards !important}" +
+      ".tm-hint{transition:opacity .3s ease,transform .4s cubic-bezier(.22,1.4,.36,1),visibility .3s ease !important}" +
+      ".tm-hint.on{animation:tmHintBob 1.2s ease-in-out .35s infinite !important}" +
     "}";
   document.head.appendChild(style);
   let timer;
