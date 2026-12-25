@@ -33,7 +33,7 @@ html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after { transit
 @keyframes themeReveal { from { clip-path: circle(0 at var(--tx, 95%) var(--ty, 0)); } to { clip-path: circle(150% at var(--tx, 95%) var(--ty, 0)); } }
 
 /* ---------- pull cord (theme switch) ---------- */
-.cord { position: fixed; top: 0; right: max(6px, 1vw); z-index: 60; width: 36px; height: 240px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline: none; }
+.cord { position: fixed; top: 0; right: max(6px, 1vw); z-index: 60; width: 36px; height: 240px; pointer-events: none; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline: none; }
 .cord.pulling { cursor: grabbing; }
 .cord svg { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .cord .c-hit, .cord .c-bead { pointer-events: auto; }
@@ -84,12 +84,12 @@ footer > .wrap, footer .footer-bottom { position: relative; z-index: 1; }
   .site-nav a::after { display: none; }
   .site-nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--coral); }
 }
-/* mobile menu button: two aligned lines */
-.menu-toggle { gap: 7px !important; }
+/* mobile menu button: two equal, crisp whole-pixel lines */
+.menu-toggle { position: relative; z-index: 5; gap: 6px !important; }
 .menu-toggle span:nth-child(2) { display: none; }
-.menu-toggle span { width: 20px; height: 2.5px; margin: 0; }
-.menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(4.75px) rotate(45deg); }
-.menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-4.75px) rotate(-45deg); }
+.menu-toggle span { width: 20px; height: 2px; border-radius: 2px; margin: 0; flex: none; }
+.menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(4px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-4px) rotate(-45deg); }
 @media (max-width: 860px) {
   .nav-theme { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 18px; border: 2px solid var(--navy); border-radius: 999px; background: transparent; font-weight: 700; font-size: 16px; cursor: pointer; width: max-content; }
   .nav-theme .nt-i { font-size: 18px; }
