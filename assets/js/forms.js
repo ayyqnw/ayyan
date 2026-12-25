@@ -21,7 +21,28 @@
       { id: "other", ico: "✨", t: "Something else", d: "Tell me in the details step", u: "items", def: 1 },
     ];
     const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } })();
-    const blank = () => ({ name: "", email: "", pcode: /Karachi/i.test(tz) ? "+92" : "+1", phone: "", country: /Karachi/i.test(tz) ? "Pakistan" : "", city: "", reply: "Email", items: {}, which: "", cur: /Karachi/i.test(tz) ? "PKR" : "USD", bud: "", unsure: false, flex: "", pay: "", dl: "", dlu: "weeks", nohurry: false, start: "", matter: "", details: "", link: "", content: "", dom: "" });
+    const TZ_COUNTRY = [
+      [/Karachi/i, "Pakistan"], [/Dubai/i, "United Arab Emirates"], [/Riyadh/i, "Saudi Arabia"],
+      [/London/i, "United Kingdom"], [/Toronto|Vancouver|Montreal|Edmonton|Winnipeg/i, "Canada"],
+      [/New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Honolulu/i, "United States"],
+      [/Kolkata|Calcutta/i, "India"], [/Sydney|Melbourne|Brisbane|Perth|Adelaide/i, "Australia"],
+      [/Berlin/i, "Germany"], [/Paris/i, "France"], [/Istanbul/i, "Turkey"],
+      [/Qatar/i, "Qatar"], [/Kuwait/i, "Kuwait"], [/Muscat/i, "Oman"], [/Bahrain/i, "Bahrain"],
+      [/Kuala_Lumpur/i, "Malaysia"], [/Singapore/i, "Singapore"], [/Rome/i, "Italy"],
+      [/Madrid/i, "Spain"], [/Amsterdam/i, "Netherlands"], [/Zurich/i, "Switzerland"],
+      [/Stockholm/i, "Sweden"], [/Oslo/i, "Norway"], [/Copenhagen/i, "Denmark"],
+      [/Dublin/i, "Ireland"], [/Auckland/i, "New Zealand"], [/Tokyo/i, "Japan"],
+      [/Seoul/i, "South Korea"], [/Shanghai|Beijing/i, "China"], [/Dhaka/i, "Bangladesh"],
+      [/Cairo/i, "Egypt"], [/Johannesburg/i, "South Africa"], [/Sao_Paulo/i, "Brazil"],
+      [/Mexico_City/i, "Mexico"], [/Jakarta/i, "Indonesia"], [/Manila/i, "Philippines"],
+    ];
+    const detectCountry = () => {
+      for (const [re, name] of TZ_COUNTRY) if (re.test(tz)) return name;
+      return "Pakistan";
+    };
+    const DEF_COUNTRY = detectCountry();
+    const DEF_CUR = DEF_COUNTRY === "Pakistan" ? "PKR" : DEF_COUNTRY === "United Kingdom" ? "GBP" : DEF_COUNTRY === "United Arab Emirates" ? "AED" : DEF_COUNTRY === "Saudi Arabia" ? "SAR" : /Germany|France|Italy|Spain|Netherlands|Ireland/.test(DEF_COUNTRY) ? "EUR" : "USD";
+    const blank = () => ({ name: "", email: "", pcode: "", phone: "", country: DEF_COUNTRY, city: "", reply: "", items: {}, which: "", cur: DEF_CUR, bud: "", unsure: false, flex: "", pay: "", dl: "", dlu: "weeks", nohurry: false, start: "", matter: "", details: "", link: "", content: "", dom: "" });
     let S = blank(), step = 0;
     try { const d = JSON.parse(localStorage.getItem(DRAFT)); if (d && d.v === 1) { S = Object.assign(blank(), d.s); step = Math.max(0, Math.min(d.step || 0, 5)); } } catch (e) {}
     const save = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ v: 1, s: S, step })); } catch (e) {} };
@@ -63,30 +84,101 @@
       });
     }
 
-    const CODES = {
-      pakistan: "+92", pk: "+92",
-      "united arab emirates": "+971", uae: "+971", dubai: "+971",
-      "saudi arabia": "+966", ksa: "+966", saudi: "+966",
-      "united kingdom": "+44", uk: "+44", england: "+44", britain: "+44",
-      "united states": "+1", usa: "+1", us: "+1", america: "+1", canada: "+1",
-      india: "+91", australia: "+61", germany: "+49", france: "+33",
-      turkey: "+90", turkiye: "+90", qatar: "+974", kuwait: "+965",
-      oman: "+968", bahrain: "+973", malaysia: "+60",
+    const COUNTRIES = [
+      ["🇵🇰", "Pakistan", "+92"], ["🇦🇪", "United Arab Emirates", "+971"], ["🇸🇦", "Saudi Arabia", "+966"],
+      ["🇬🇧", "United Kingdom", "+44"], ["🇺🇸", "United States", "+1"], ["🇨🇦", "Canada", "+1"],
+      ["🇮🇳", "India", "+91"], ["🇦🇺", "Australia", "+61"], ["🇩🇪", "Germany", "+49"],
+      ["🇫🇷", "France", "+33"], ["🇹🇷", "Turkey", "+90"], ["🇶🇦", "Qatar", "+974"],
+      ["🇰🇼", "Kuwait", "+965"], ["🇴🇲", "Oman", "+968"], ["🇧🇭", "Bahrain", "+973"],
+      ["🇲🇾", "Malaysia", "+60"], ["🇸🇬", "Singapore", "+65"], ["🇮🇹", "Italy", "+39"],
+      ["🇪🇸", "Spain", "+34"], ["🇳🇱", "Netherlands", "+31"], ["🇨🇭", "Switzerland", "+41"],
+      ["🇸🇪", "Sweden", "+46"], ["🇳🇴", "Norway", "+47"], ["🇩🇰", "Denmark", "+45"],
+      ["🇮🇪", "Ireland", "+353"], ["🇳🇿", "New Zealand", "+64"], ["🇯🇵", "Japan", "+81"],
+      ["🇰🇷", "South Korea", "+82"], ["🇨🇳", "China", "+86"], ["🇧🇩", "Bangladesh", "+880"],
+      ["🇪🇬", "Egypt", "+20"], ["🇿🇦", "South Africa", "+27"], ["🇧🇷", "Brazil", "+55"],
+      ["🇲🇽", "Mexico", "+52"], ["🇮🇩", "Indonesia", "+62"], ["🇵🇭", "Philippines", "+63"],
+    ];
+    const ALIAS = { pk: "pakistan", uae: "united arab emirates", dubai: "united arab emirates", ksa: "saudi arabia", saudi: "saudi arabia", uk: "united kingdom", england: "united kingdom", britain: "united kingdom", usa: "united states", us: "united states", america: "united states", turkiye: "turkey" };
+    const findCountry = (country) => {
+      const k = String(country || "").trim().toLowerCase();
+      const name = ALIAS[k] || k;
+      return COUNTRIES.find((c) => c[1].toLowerCase() === name) || null;
     };
-    const dialFor = (country) => CODES[String(country || "").trim().toLowerCase()] || "";
-    const syncDial = () => {
-      const code = dialFor(S.country) || S.pcode || "";
-      S.pcode = code;
+    const findByCode = (code) => COUNTRIES.find((c) => c[2] === code) || COUNTRIES[0];
+    const dialFor = (country) => { const f = findCountry(country); return f ? f[2] : ""; };
+    const syncDial = (forceFromCountry) => {
+      const matched = findCountry(S.country);
+      if (forceFromCountry && matched) S.pcode = matched[2];
+      else if (!S.pcode) S.pcode = matched ? matched[2] : "+92";
+      const cur = (matched && matched[2] === S.pcode) ? matched : findByCode(S.pcode);
       const el = $("#cpcode");
-      if (el) { el.textContent = code || "+"; el.hidden = !code; }
+      if (el) el.textContent = `${cur[0]} ${S.pcode} ▾`;
     };
+    /* clickable + searchable country dropdown */
+    const cco = $("#cco"), ccol = $("#ccolist"), ccoarr = $("#ccoarr");
+    const drawCountries = (q) => {
+      if (!ccol) return;
+      const s = String(q || "").trim().toLowerCase();
+      const list = s ? COUNTRIES.filter(([f, n, c]) => n.toLowerCase().includes(s) || c.includes(s) || (ALIAS[s] && n.toLowerCase() === ALIAS[s])) : COUNTRIES;
+      ccol.innerHTML = list.length
+        ? list.map(([fl, n, c]) => `<li role="option" data-cn="${esc(n)}" aria-selected="${S.country.toLowerCase() === n.toLowerCase()}"><span>${fl} ${esc(n)}</span><small>${esc(c)}</small></li>`).join("")
+        : '<li class="wz-empty">No match found</li>';
+    };
+    const setCOpen = (v) => {
+      if (!ccol || !cco) return;
+      ccol.hidden = !v;
+      cco.setAttribute("aria-expanded", String(v));
+      if (ccoarr) ccoarr.setAttribute("aria-expanded", String(v));
+    };
+    if (cco && ccol) {
+      cco.addEventListener("focus", () => { drawCountries(cco.value); setCOpen(true); });
+      cco.addEventListener("click", () => { drawCountries(cco.value); setCOpen(true); });
+      cco.addEventListener("input", () => { drawCountries(cco.value); setCOpen(true); });
+      cco.addEventListener("keydown", (e) => { if (e.key === "Escape") setCOpen(false); });
+      ccoarr?.addEventListener("click", (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const open = ccol.hidden;
+        if (open) { drawCountries(""); cco.focus(); }
+        setCOpen(open);
+      });
+      ccol.addEventListener("click", (e) => {
+        const li = e.target.closest("li[data-cn]"); if (!li) return;
+        S.country = li.dataset.cn; cco.value = S.country; syncDial(true); save(); setCOpen(false);
+      });
+    }
+    /* clickable phone dial-code picker (flag + code, changeable anytime) */
+    const dbtn = $("#cpcode"), dlist = $("#cpcodelist");
+    const setDOpen = (v) => {
+      if (!dlist || !dbtn) return;
+      dlist.hidden = !v;
+      dbtn.setAttribute("aria-expanded", String(v));
+    };
+    if (dbtn && dlist) {
+      dlist.innerHTML = COUNTRIES.map(([fl, n, c]) => `<li role="option" data-code="${esc(c)}" data-flag="${fl}"><span>${fl} ${esc(n)}</span><small>${esc(c)}</small></li>`).join("");
+      dbtn.addEventListener("click", (e) => {
+        e.preventDefault(); e.stopPropagation();
+        setCOpen(false);
+        setDOpen(dlist.hidden);
+      });
+      dlist.addEventListener("click", (e) => {
+        const li = e.target.closest("li[data-code]"); if (!li) return;
+        S.pcode = li.dataset.code;
+        dbtn.textContent = `${li.dataset.flag} ${li.dataset.code} ▾`;
+        save(); setDOpen(false);
+      });
+    }
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".wz-cbox")) setCOpen(false);
+      if (!e.target.closest(".wz-dbox")) setDOpen(false);
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setCOpen(false); setDOpen(false); hideReplyPop(); } });
     /* ----- plain inputs (data-k) and chips ----- */
     $$("[data-k]", f).forEach((el) => {
       el.value = S[el.dataset.k] ?? "";
-      el.addEventListener("input", () => { S[el.dataset.k] = el.value; if (el.dataset.k === "country") syncDial(); save(); });
-      el.addEventListener("change", () => { S[el.dataset.k] = el.value; if (el.dataset.k === "country") syncDial(); save(); });
+      el.addEventListener("input", () => { S[el.dataset.k] = el.value; if (el.dataset.k === "country") syncDial(true); save(); });
+      el.addEventListener("change", () => { S[el.dataset.k] = el.value; if (el.dataset.k === "country") syncDial(true); save(); });
     });
-    syncDial();
+    syncDial(false);
     const chipGroups = $$("[data-chip]", f);
     chipGroups.forEach((g) => {
       const k = g.dataset.chip;
@@ -94,7 +186,7 @@
         const b = e.target.closest("button"); if (!b) return;
         const v = b.dataset.v;
         if (k === "quick") { S.bud = v; S.unsure = false; $("#cbud").value = fmt(num(v)); paintBudget(); save(); return; }
-        S[k] = S[k] === v && k !== "reply" ? "" : v; paintChips(); save();
+        S[k] = S[k] === v ? "" : v; paintChips(); save();
       });
     });
     function paintChips() {
@@ -132,13 +224,40 @@
     $("#cunsure").addEventListener("click", () => { S.unsure = !S.unsure; if (S.unsure) { S.bud = ""; $("#cbud").value = ""; } paintBudget(); save(); });
     $("#cbud").value = num(S.bud) ? fmt(num(S.bud)) : "";
 
+    /* subtle custom popup when "Best way to reply" is not selected */
+    let replyPop = null, replyPopAfter = null;
+    const hideReplyPop = () => { if (replyPop) replyPop.classList.remove("on"); };
+    const openReplyPop = (onPick) => {
+      if (!replyPop) {
+        replyPop = document.createElement("div");
+        replyPop.className = "wz-pop-bg";
+        replyPop.setAttribute("role", "dialog");
+        replyPop.setAttribute("aria-modal", "true");
+        replyPop.setAttribute("aria-label", "Choose best way to reply");
+        replyPop.innerHTML = `<div class="wz-pop"><button type="button" class="wz-pop-x" aria-label="Close">×</button><h4>How should I reply?</h4><p>Please choose your best way to reply so I can reach you easily.</p><div class="wz-pop-btns"><button type="button" data-rp="Email">Email</button><button type="button" data-rp="WhatsApp">WhatsApp</button><button type="button" data-rp="Phone call">Phone call</button></div></div>`;
+        document.body.appendChild(replyPop);
+        replyPop.addEventListener("click", (e) => {
+          if (e.target === replyPop || e.target.closest(".wz-pop-x")) return hideReplyPop();
+          const b = e.target.closest("[data-rp]"); if (!b) return;
+          S.reply = b.dataset.rp; paintChips(); save(); clr(); hideReplyPop();
+          if (typeof replyPopAfter === "function") { const fn = replyPopAfter; replyPopAfter = null; fn(); }
+        });
+      }
+      replyPopAfter = onPick || null;
+      replyPop.classList.add("on");
+    };
+
     /* ----- moving between steps ----- */
-    const warn = (m) => { st.textContent = m; st.style.color = "#b3402a"; };
+    const warn = (m) => {
+      if (m === "Please choose the best way to reply.") { openReplyPop(() => go(1, true)); }
+      st.textContent = m; st.style.color = "#b3402a";
+    };
     const clr = () => { st.textContent = ""; st.style.color = ""; };
     function check(i) {
       if (i === 0) {
         if (S.name.trim().length < 2) return "Please write your name.";
         if (!/^\S+@\S+\.\S+$/.test(S.email.trim())) return "Please write a correct email.";
+        if (!S.reply) return "Please choose the best way to reply.";
       }
       if (i === 1 && !Object.keys(S.items).length) return "Please choose at least one thing you need.";
       if (i === 2 && !num(S.bud) && !S.unsure) return "Please write your budget, or choose \"Not sure yet\".";
