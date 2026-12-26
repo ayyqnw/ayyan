@@ -1,6 +1,6 @@
 /* more.css (v26): talking people, van + passengers, colour themes (skins), theme picker, step-by-step contact form */
 
-/* ---------- people talk bubbles (pilot, driver, captain, rider, passengers) ---------- */
+/* speech bubbles */
 .pbub { position: absolute !important; left: 0; top: 0; z-index: 64; pointer-events: none; background: #fff; color: #1e2548; border: 2px solid #1e2548; border-radius: 10px; padding: 0 9px 6px; font: 700 12px/1.15 var(--sans, system-ui, sans-serif); white-space: nowrap; opacity: 0; transition: opacity .2s; will-change: transform; box-shadow: 0 2px 0 #1e2548; overflow: visible; }
 .pbub.on { opacity: 1; }
 .pbub b { display: block; margin: 0 -9px 5px; padding: 3px 9px 2px; background: var(--pc, #f6c551); border-radius: 8px 8px 0 0; border-bottom: 2px solid #1e2548; font: 800 9px/1.2 var(--sans, system-ui, sans-serif); letter-spacing: .12em; text-transform: uppercase; }
@@ -34,7 +34,7 @@
 @media (max-width: 560px) { .van { width: 84px; height: 32px; } .pax { width: 15px; height: 27px; } }
 
 
-/* ---------- colour themes (skins). The cord still switches light and dark; the palette button picks the colours ---------- */
+/* colour skins */
 html[data-skin="ocean"] { --cream: #e3eff8; --cream-2: #d3e5f3; --paper: #f6fbff; --navy: #12304d; --navy-soft: #46647e; --blue: #1f6fb2; --coral: #ee7b5e; --yellow: #f4c752; --sky: #b9d8ee; --sage: #cce6d9; --grid: rgba(18,48,77, .07); }
 html[data-skin="ocean"]:not([data-theme="dark"]) .site-header { background: color-mix(in srgb, #e3eff8 78%, transparent); }
 @media (max-width: 860px) { html[data-skin="ocean"]:not([data-theme="dark"]) .site-nav { background: color-mix(in srgb, #e3eff8 94%, transparent); } }
@@ -106,7 +106,7 @@ html[data-theme="dark"][data-skin="mono"] .site-header { background: color-mix(i
 html[data-theme="dark"][data-skin="mono"] .site-footer, html[data-theme="dark"][data-skin="mono"] .cta { background: #0d0d0d; --navy: #0d0d0d; }
 html[data-theme="dark"][data-skin="mono"] :is(.btn-coral, .btn-yellow, .pill, .note, .card, .tile, .chip, .step, .quote-card, .map-box, .skill-group, .polaroid, .hero-note, .mdl-panel, .hs-btn, .msg, .alert, .sticky, .band, .policy) { color: #161616; }
 
-/* ---------- theme picker ---------- */
+/* theme picker */
 .tm-btn { position: fixed; left: 14px; bottom: 66px; z-index: 60; width: 42px; height: 42px; display: grid; place-items: center; font-size: 18px; line-height: 1; cursor: pointer; border: 2px solid #1e2548; background: #fcf6e9; color: #1e2548; border-radius: 999px; padding: 0; box-shadow: 0 3px 0 #1e2548; transition: transform .15s ease, box-shadow .15s ease; }
 .tm-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 0 #1e2548; }
 .tm-btn[aria-expanded="true"] { background: #f6c551; }
@@ -125,7 +125,7 @@ html[data-theme="dark"][data-skin="mono"] :is(.btn-coral, .btn-yellow, .pill, .n
 .tm-row button:hover { background: #f0836a; }
 @media (max-width: 560px) { .tm-btn { bottom: 62px; } .tm-panel { bottom: 114px; } }
 
-/* ---------- step-by-step project form ---------- */
+/* project form wizard */
 .wiz { position: relative; }
 .wz-tabs { list-style: none; margin: 0 0 12px; padding: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .wz-tabs::-webkit-scrollbar { display: none; }
@@ -211,7 +211,7 @@ html[data-theme="dark"][data-skin="mono"] :is(.btn-coral, .btn-yellow, .pill, .n
   .wz-confetti i { animation: wzConf .95s cubic-bezier(.16, .84, .32, 1) forwards !important; }
 }
 .wz-fallback { margin-top: 12px; }
-/* ---------- searchable country dropdown ---------- */
+/* country dropdown */
 .wz-cbox { position: relative; }
 .wz-cbox input { padding-right: 40px !important; }
 .wz-carr { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--navy, #1e2548); font-size: 14px; cursor: pointer; display: grid; place-items: center; transition: transform .2s ease; }
@@ -222,13 +222,13 @@ html[data-theme="dark"][data-skin="mono"] :is(.btn-coral, .btn-yellow, .pill, .n
 .wz-clist li small { font-size: 12px; opacity: .72; font-weight: 700; }
 .wz-clist li.wz-empty { cursor: default; opacity: .65; justify-content: center; }
 .wz-clist li.wz-empty:hover { background: transparent; }
-/* ---------- clickable phone dial code picker ---------- */
+/* phone dial picker */
 .wz-phone-row { display: flex; gap: 8px; align-items: stretch; }
 .wz-dbox { position: relative; flex: none; }
 .wz-dbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 100%; min-width: 96px; padding: 0 12px; border: 2px solid var(--navy, #1e2548); border-radius: 12px; background: var(--cream, #f3e8d4); color: var(--navy, #1e2548); font: 800 14px/1 var(--sans, system-ui, sans-serif); cursor: pointer; white-space: nowrap; transition: background-color .15s ease; }
 .wz-dbtn:hover { background: var(--yellow, #f6c551); }
 .wz-dlist { min-width: 240px; right: auto; }
-/* ---------- subtle custom popup ("Best way to reply") ---------- */
+/* reply choice modal */
 .wz-pop-bg { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 18px; background: rgba(30, 37, 72, .42); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
 .wz-pop-bg.on { opacity: 1; pointer-events: auto; }
 .wz-pop { position: relative; width: min(380px, 100%); padding: 24px 22px 22px; border: 2px solid var(--navy, #1e2548); border-radius: 16px; background: var(--paper, #fcf6e9); color: var(--navy, #1e2548); box-shadow: 6px 6px 0 var(--navy, #1e2548); text-align: center; transform: translateY(10px) scale(.96); transition: transform .24s cubic-bezier(.22, 1.2, .36, 1); }
