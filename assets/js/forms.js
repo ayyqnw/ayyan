@@ -362,8 +362,9 @@
       if (isMob()) { location.href = url; return; }
       const g = gmailUrl(url);
       let tab = null;
-      try { tab = window.open(g, "_blank", "noopener"); } catch (e) {}
-      if (!tab) { location.href = url; }
+      try { tab = window.open(g, "_blank"); } catch (e) {}
+      if (tab) { try { tab.opener = null; } catch (e) {} }
+      else { location.href = url; }
     };
     const RATE_KEY = "ayyan-sub-t";
     const RATE_MAX = 2;
