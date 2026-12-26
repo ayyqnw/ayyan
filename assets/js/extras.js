@@ -3,19 +3,33 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const header = document.querySelector(".site-header");
 
-  /* back to top (floating button + footer button) */
+  /* back to top (floating button on both PC and mobile; hides when idle) */
   const tt = document.createElement("button");
   tt.className = "to-top"; tt.type = "button"; tt.setAttribute("aria-label", "Back to top"); tt.setAttribute("data-top", "");
   tt.innerHTML = "<span>↑</span><span>↑</span>";
   document.body.appendChild(tt);
+  let ttIdle = 0, ttHover = false;
+  const hideTT = () => { if (!ttHover) tt.classList.remove("show"); };
+  const armHideTT = () => { clearTimeout(ttIdle); ttIdle = setTimeout(hideTT, 1800); };
+  tt.addEventListener("pointerenter", () => { ttHover = true; clearTimeout(ttIdle); });
+  tt.addEventListener("pointerleave", () => { ttHover = false; if (scrollY > 280) armHideTT(); });
+  tt.addEventListener("focus", () => { ttHover = true; clearTimeout(ttIdle); });
+  tt.addEventListener("blur", () => { ttHover = false; if (scrollY > 280) armHideTT(); });
   const onScroll = () => {
     header && header.classList.toggle("scrolled", scrollY > 8);
-    tt.classList.toggle("show", scrollY > 600);
     const max = document.documentElement.scrollHeight - innerHeight;
     const deg = max > 0 ? Math.min(360, Math.max(0, (scrollY / max) * 360)) : 0;
     tt.style.setProperty("--sp", deg.toFixed(1) + "deg");
+    if (scrollY > 280) {
+      tt.classList.add("show");
+      armHideTT();
+    } else {
+      clearTimeout(ttIdle);
+      tt.classList.remove("show");
+    }
   };
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 
   /* footer rises into view */
   const foot = document.querySelector(".site-footer");

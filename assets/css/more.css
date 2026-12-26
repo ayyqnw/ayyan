@@ -127,7 +127,9 @@ html[data-theme="dark"][data-skin="mono"] :is(.btn-coral, .btn-yellow, .pill, .n
 
 /* project form wizard */
 .wiz { position: relative; }
-.wz-tabs { list-style: none; margin: 0 0 12px; padding: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.wz-tabs { list-style: none; margin: 0 0 12px; padding: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; cursor: grab; }
+.wz-tabs.drag { cursor: grabbing; user-select: none; }
+.wz-tabs.drag button { cursor: grabbing; }
 .wz-tabs::-webkit-scrollbar { display: none; }
 .wz-tabs button { display: flex; align-items: center; gap: 7px; white-space: nowrap; cursor: pointer; font: 800 12px/1 var(--sans, system-ui, sans-serif); letter-spacing: .06em; text-transform: uppercase; padding: 9px 12px; border: 2px solid var(--navy); border-radius: 999px; background: transparent; color: var(--navy); }
 .wz-tabs button span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--navy); color: var(--cream); font-size: 11px; letter-spacing: 0; }

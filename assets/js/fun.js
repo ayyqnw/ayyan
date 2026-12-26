@@ -236,7 +236,7 @@
   const undip = () => document.querySelectorAll(".f1-dip").forEach((b) => b.classList.remove("f1-dip"));
   const thud = (b) => { b.classList.remove("b-thud"); void b.offsetWidth; b.classList.add("b-thud"); setTimeout(() => b.classList.remove("b-thud"), 560); };
   const usable = (b) => {
-    if (b.hidden || b.disabled || b.closest("[hidden]") || b.classList.contains("h-res")) return false;
+    if (b.hidden || b.disabled || b.closest("[hidden], #cform, .wz-pop") || b.classList.contains("h-res")) return false;
     const r = b.getBoundingClientRect();
     return r.width >= 90 && r.height > 20 && r.top > 40 && r.bottom < innerHeight - 6 && r.left >= 0 && r.right <= innerWidth && b.offsetParent !== null;
   };
@@ -885,7 +885,7 @@
       } else { const x0 = hx, y0 = hy; hero.classList.add("air"); snd.hop(); await hfr(500, (p) => hput(x0, y0 - Math.sin(p * Math.PI) * 30, 0, 1)); hero.classList.remove("air"); }
     } catch (e) {} finally { if (!hero.classList.contains("held")) hheld = false; }
   };
-  const hvis = (b) => { if (!b || !b.isConnected || b.hidden || b.disabled || b.closest("[hidden]") || b.offsetParent === null) return false; const r = b.getBoundingClientRect(); return r.width >= 70 && r.height > 20 && r.top > 70 && r.bottom < innerHeight - 6 && r.left >= 0 && r.right <= innerWidth; };
+  const hvis = (b) => { if (!b || !b.isConnected || b.hidden || b.disabled || b.closest("[hidden], #cform, .wz-pop") || b.offsetParent === null) return false; const r = b.getBoundingClientRect(); return r.width >= 70 && r.height > 20 && r.top > 70 && r.bottom < innerHeight - 6 && r.left >= 0 && r.right <= innerWidth; };
   const hfree = (b) => hvis(b) && !b.classList.contains("f1-dip") && !b.classList.contains("b-dip") && !b.classList.contains("h-res");
   const gndY = () => cv.getBoundingClientRect().top + H - G + 1;
   const footVisible = () => { if (!foot) return false; const r = cv.getBoundingClientRect(); const g = r.top + H - G; return r.width > 0 && g > 90 && g < innerHeight - 4; };

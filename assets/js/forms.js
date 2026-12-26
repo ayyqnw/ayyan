@@ -55,6 +55,31 @@
     const steps = $$(".wz-step", f), tabs = $("#wtabs"), bar = $("#wbar");
     const TITLES = ["You", "What you need", "Budget", "Time", "Details", "Check"];
     tabs.innerHTML = TITLES.map((t, i) => `<li><button type="button" role="tab" data-go="${i}"><span>${i + 1}</span>${t}</button></li>`).join("");
+    let tDown = false, tMoved = false, tStartX = 0, tScroll = 0;
+    tabs.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      tDown = true; tMoved = false; tStartX = e.clientX; tScroll = tabs.scrollLeft;
+    });
+    addEventListener("pointermove", (e) => {
+      if (!tDown) return;
+      const dx = e.clientX - tStartX;
+      if (Math.abs(dx) > 5) { tMoved = true; tabs.classList.add("drag"); }
+      if (tMoved) tabs.scrollLeft = tScroll - dx;
+    });
+    addEventListener("pointerup", () => {
+      if (!tDown) return;
+      tDown = false; tabs.classList.remove("drag");
+    });
+    tabs.addEventListener("click", (e) => {
+      if (tMoved) { e.preventDefault(); e.stopPropagation(); tMoved = false; }
+    }, true);
+    tabs.addEventListener("wheel", (e) => {
+      if (tabs.scrollWidth <= tabs.clientWidth) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        tabs.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
 
     /* form sections */
     const wi = $("#witems");
@@ -279,7 +304,14 @@
         s.classList.toggle("on", on);
         if (on && dir) s.classList.add(dir === "back" ? "dir-back" : "dir-next");
       });
-      $$("#wtabs button").forEach((b, i) => { b.setAttribute("aria-selected", String(i === step)); b.classList.toggle("done", i < step && !check(i)); });
+      $$("#wtabs button").forEach((b, i) => {
+        const on = i === step;
+        b.setAttribute("aria-selected", String(on));
+        b.classList.toggle("done", i < step && !check(i));
+        if (on && tabs.scrollWidth > tabs.clientWidth) {
+          b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+      });
       bar.style.width = (step / 5) * 100 + "%";
       $("#wback").hidden = step === 0; $("#wnext").hidden = step === 5; $("#csend").hidden = step !== 5;
       if (step === 2) paintBudget();

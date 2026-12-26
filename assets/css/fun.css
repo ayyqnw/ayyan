@@ -366,13 +366,16 @@ html[data-theme="dark"] .btn-yellow:is(:hover, :focus-visible) { color: #f3e8d4;
 .is-copied { animation: copyPop .32s cubic-bezier(.22, 1.5, .36, 1); background: var(--sage) !important; color: #1e2548 !important; border-color: #1e2548 !important; }
 @keyframes copyPop { 0% { transform: scale(.92); } 60% { transform: scale(1.07); } 100% { transform: scale(1); } }
 
-/* scroll progress ring */
-.to-top { border: 0 !important; background: conic-gradient(var(--coral) var(--sp, 0deg), rgba(252, 246, 233, .28) 0) !important; padding: 3px !important; }
+/* scroll progress ring and unified floating back-to-top */
+.site-footer .footer-bottom .top-link { display: none !important; }
+.to-top { display: block !important; border: 0 !important; background: conic-gradient(var(--coral) var(--sp, 0deg), rgba(252, 246, 233, .28) 0) !important; padding: 3px !important; translate: 84px 0 !important; opacity: 0; pointer-events: none; transition: opacity .28s ease, translate .42s cubic-bezier(.22, 1, .36, 1) !important; }
+.to-top.show { opacity: 1 !important; translate: 0 0 !important; pointer-events: auto !important; }
 .to-top::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: rgba(30, 37, 72, .9); z-index: 0; transition: background-color .25s ease; }
 .to-top:hover::before { background: var(--coral); }
 .to-top span { z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   .is-copied { animation: copyPop .32s cubic-bezier(.22, 1.5, .36, 1) !important; }
+  .to-top { transition: opacity .28s ease, translate .42s cubic-bezier(.22, 1, .36, 1) !important; }
   .js .notes.reveal > *, .js .cards.reveal > *, .js .steps.reveal > *, .js .reveal svg g[font-family*="monospace"] text { opacity: 1 !important; transform: none !important; }
 }
 
