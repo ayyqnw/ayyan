@@ -1,11 +1,4 @@
 (() => {
-  try {
-    if (sessionStorage.getItem("ayyan-loaded")) return;
-    sessionStorage.setItem("ayyan-loaded", "1");
-  } catch (e) {
-    return;
-  }
-
   const THEMES = {
     cream: {
       light: ["#f3e8d4", "#1e2548", "#f6c551", "#f0836a"],
@@ -41,44 +34,125 @@
     },
   };
 
-  let dark = false;
-  let skin = "cream";
+  const getPalette = () => {
+    let dark = false;
+    let skin = "cream";
+    try {
+      dark = localStorage.getItem("theme") === "dark";
+      const saved = localStorage.getItem("skin");
+      if (saved && THEMES[saved]) skin = saved;
+    } catch (e) {}
+    const [bg, fg, markBg, accent] = THEMES[skin][dark ? "dark" : "light"];
+    const track = dark ? "rgba(255,255,255,.16)" : "rgba(30,37,72,.14)";
+    return { bg, fg, markBg, accent, track };
+  };
+
+  const injectStyle = () => {
+    if (document.getElementById("ay-loader-css")) return;
+    const st = document.createElement("style");
+    st.id = "ay-loader-css";
+    st.textContent =
+      `#loader{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;gap:18px;font:700 18px Georgia,serif;opacity:1;transform:translateY(0);transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .36s ease !important;will-change:transform,opacity}` +
+      `#loader.from-bottom{transform:translateY(100%);opacity:1}` +
+      `#loader.in{transform:translateY(0) !important;opacity:1 !important}` +
+      `#loader.out{transform:translateY(-100%) !important;opacity:0 !important;pointer-events:none}` +
+      `#loader b{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;border:3px solid var(--lfg);background:var(--lmark);color:#1e2548;box-shadow:5px 5px 0 var(--lacc);font-size:44px;animation:ldj .6s ease-in-out infinite alternate !important}` +
+      `#loader i{display:block;width:148px;height:7px;border-radius:9px;background:var(--ltrk);overflow:hidden}` +
+      `#loader i::after{content:"";display:block;height:100%;background:var(--lacc);transform-origin:left;animation:ldb .55s ease-out forwards !important}` +
+      `#loader span{opacity:.92;letter-spacing:.01em}` +
+      `@keyframes ldj{to{transform:translateY(-12px) rotate(6deg)}}` +
+      `@keyframes ldb{from{transform:scaleX(0)}}`;
+    document.head.appendChild(st);
+  };
+
+  const makeBox = (label, extraClass) => {
+    injectStyle();
+    const { bg, fg, markBg, accent, track } = getPalette();
+    const old = document.getElementById("loader");
+    if (old) old.remove();
+    const box = document.createElement("div");
+    box.id = "loader";
+    if (extraClass) box.className = extraClass;
+    box.setAttribute("aria-hidden", "true");
+    box.style.cssText = `background:${bg};color:${fg};--lfg:${fg};--lmark:${markBg};--lacc:${accent};--ltrk:${track}`;
+    box.innerHTML = `<b>A.</b><i></i><span>${label}</span>`;
+    document.documentElement.appendChild(box);
+    return box;
+  };
+
+  const pageLabel = (href) => {
+    const clean = href.split(/[?#]/)[0].split("/").pop().toLowerCase();
+    if (!clean || clean === "index.html") return "Going home...";
+    if (clean.startsWith("services")) return "Opening services...";
+    if (clean.startsWith("projects")) return "Opening projects...";
+    if (clean.startsWith("about")) return "Opening about...";
+    if (clean.startsWith("contact")) return "Opening contact...";
+    if (clean.startsWith("privacy")) return "Opening privacy...";
+    if (clean.startsWith("terms")) return "Opening terms...";
+    return "Opening page...";
+  };
+
+  let isFirstVisit = false;
+  let fromNav = "";
   try {
-    dark = localStorage.getItem("theme") === "dark";
-    const saved = localStorage.getItem("skin");
-    if (saved && THEMES[saved]) skin = saved;
+    fromNav = sessionStorage.getItem("ayyan-nav") || "";
+    sessionStorage.removeItem("ayyan-nav");
+    if (!sessionStorage.getItem("ayyan-loaded")) {
+      isFirstVisit = true;
+      sessionStorage.setItem("ayyan-loaded", "1");
+    }
   } catch (e) {}
 
-  const [bg, fg, markBg, accent] = THEMES[skin][dark ? "dark" : "light"];
-  const track = dark ? "rgba(255,255,255,.16)" : "rgba(30,37,72,.14)";
+  if (isFirstVisit || fromNav) {
+    const label = fromNav || "Getting things ready...";
+    const box = makeBox(label, "");
+    const start = Date.now();
+    const minWait = fromNav ? 180 : 560;
+    let done = false;
+    const hide = () => {
+      if (done) return;
+      done = true;
+      setTimeout(() => {
+        box.classList.add("out");
+        setTimeout(() => box.remove(), 560);
+      }, Math.max(0, minWait - (Date.now() - start)));
+    };
+    if (fromNav) {
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hide, { once: true });
+      else hide();
+    } else {
+      addEventListener("load", hide, { once: true });
+    }
+    setTimeout(hide, 2400);
+  }
 
-  const box = document.createElement("div");
-  box.id = "loader";
-  box.setAttribute("aria-hidden", "true");
-  box.innerHTML =
-    `<style>` +
-    `#loader{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;gap:18px;background:${bg};color:${fg};font:700 18px Georgia,serif;opacity:1;transform:translateY(0);transition:transform .58s cubic-bezier(.22,1,.36,1),opacity .45s ease !important;will-change:transform,opacity}` +
-    `#loader.out{transform:translateY(-100%) !important;opacity:0 !important;pointer-events:none}` +
-    `#loader b{display:grid;place-items:center;width:80px;height:80px;border-radius:50%;border:3px solid ${fg};background:${markBg};color:#1e2548;box-shadow:5px 5px 0 ${accent};font-size:46px;animation:ldj .62s ease-in-out infinite alternate !important}` +
-    `#loader i{display:block;width:154px;height:7px;border-radius:9px;background:${track};overflow:hidden}` +
-    `#loader i::after{content:"";display:block;height:100%;background:${accent};transform-origin:left;animation:ldb .55s ease-out forwards !important}` +
-    `#loader span{opacity:.9;letter-spacing:.01em}` +
-    `@keyframes ldj{to{transform:translateY(-14px) rotate(6deg)}}` +
-    `@keyframes ldb{from{transform:scaleX(0)}}` +
-    `</style><b>A.</b><i></i><span>Getting things ready...</span>`;
-  document.documentElement.appendChild(box);
+  let leaving = false;
+  document.addEventListener("click", (e) => {
+    if (leaving || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+    const raw = a.getAttribute("href") || "";
+    if (!raw || raw.startsWith("#") || /^(mailto:|tel:|javascript:|data:)/i.test(raw)) return;
+    let url;
+    try { url = new URL(raw, location.href); } catch (err) { return; }
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
 
-  const start = Date.now();
-  let done = false;
-  const hide = () => {
-    if (done) return;
-    done = true;
-    const wait = Math.max(0, 560 - (Date.now() - start));
-    setTimeout(() => {
-      box.classList.add("out");
-      setTimeout(() => box.remove(), 650);
-    }, wait);
-  };
-  addEventListener("load", hide);
-  setTimeout(hide, 2600);
+    e.preventDefault();
+    leaving = true;
+    const lbl = pageLabel(raw);
+    try { sessionStorage.setItem("ayyan-nav", lbl); } catch (err) {}
+    const box = makeBox(lbl, "from-bottom");
+    void box.offsetWidth;
+    requestAnimationFrame(() => box.classList.add("in"));
+    setTimeout(() => { location.href = url.href; }, 340);
+  });
+
+  addEventListener("pageshow", (e) => {
+    if (e.persisted) {
+      leaving = false;
+      const old = document.getElementById("loader");
+      if (old) old.remove();
+    }
+  });
 })();
