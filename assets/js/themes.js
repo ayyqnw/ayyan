@@ -17,7 +17,17 @@
   btn.setAttribute("aria-label", "Choose a colour theme"); btn.setAttribute("aria-expanded", "false"); btn.title = "Themes";
   const panel = document.createElement("div");
   panel.className = "tm-panel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Colour themes");
-  panel.innerHTML = "<h3>Pick a theme</h3><div class=\"tm-grid\"></div><div class=\"tm-row\"><button type=\"button\" data-dark>Light / Dark</button><button type=\"button\" data-rnd>Surprise me</button></div>";
+  panel.innerHTML = "<h3>Pick a theme</h3><div class=\"tm-grid\"></div><div class=\"tm-row\"><button type=\"button\" data-dark>Light / Dark</button><button type=\"button\" data-rnd>Surprise me</button></div><div class=\"tm-fun\"><button type=\"button\" data-fun-toggle aria-pressed=\"true\">Fun mode: On</button></div>";
+  const funBtn = panel.querySelector("[data-fun-toggle]");
+  const isFunOn = () => { try { return localStorage.getItem("ayyan-fun-mode") !== "off"; } catch (e) { return true; } };
+  const syncFun = () => {
+    const on = isFunOn();
+    if (funBtn) {
+      funBtn.textContent = on ? "Fun mode: On" : "Fun mode: Off";
+      funBtn.setAttribute("aria-pressed", String(on));
+    }
+    on ? root.removeAttribute("data-fun") : root.setAttribute("data-fun", "off");
+  };
   const grid = panel.querySelector(".tm-grid");
   SK.forEach(([k, name, cols]) => {
     const b = document.createElement("button");
@@ -71,11 +81,20 @@
       if (window.AyyanTheme) window.AyyanTheme.toggle(r.left + r.width / 2, r.top + r.height / 2);
       else { const d = root.getAttribute("data-theme") === "dark"; d ? root.removeAttribute("data-theme") : root.setAttribute("data-theme", "dark"); try { localStorage.setItem("theme", d ? "light" : "dark"); } catch (x) {} }
       setTimeout(sync, 120);
+      return;
+    }
+    if (e.target.closest("[data-fun-toggle]")) {
+      const next = !isFunOn();
+      try { localStorage.setItem("ayyan-fun-mode", next ? "on" : "off"); } catch (err) {}
+      syncFun();
+      if (window.AyyanFun && typeof window.AyyanFun.set === "function") window.AyyanFun.set(next);
+      window.dispatchEvent(new CustomEvent("ayyan-fun-mode", { detail: { on: next } }));
     }
   });
   document.addEventListener("click", () => open(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
   sync();
+  syncFun();
 
   /* Hide the palette and sound buttons while scrolling, so they do not cover the content. */
   const style = document.createElement("style");

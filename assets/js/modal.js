@@ -68,6 +68,15 @@
           d.tools.length ? `<div><b class="mdl-sub">Tools people use</b><div class="mdl-links">${d.tools.map(link).join("")}</div></div>` : "",
           `<div><b class="mdl-sub">Read it from the original source</b><div class="mdl-links">${d.learn.map(link).join("")}</div></div>`,
           `<div class="btn-row"><a class="btn btn-coral" href="contact.html#note">Start a project</a></div>`] };
+    if (el.classList.contains("note-cta")) {
+      const title = el.querySelector("h3,h2")?.textContent.trim() || "Your project could be right here.";
+      const tags = [...el.querySelectorAll(".tags span")].map((s) => `<span class="chip fill-yellow">${esc(s.textContent)}</span>`).join("");
+      return { c: ["blue", "coral", "sage", "yellow"].find((x) => el.classList.contains(x)) || "blue",
+        h: `<span class="eyebrow">${esc(el.querySelector(".eyebrow")?.textContent || "Open slot · Your turn")}</span><h2 id="mdl-title">${esc(title)}</h2>`,
+        b: [`<p class="lead">${esc(el.querySelector("p")?.textContent || "")}</p>`,
+            tags ? `<div class="chips">${tags}</div>` : "",
+            `<div class="btn-row"><a class="btn btn-coral" href="contact.html#note">Start your project →</a></div>`] };
+    }
     const title = el.querySelector("h3,h2")?.textContent.trim() || "";
     const tags = [...el.querySelectorAll(".tags span")].map((s) => `<span class="chip fill-yellow">${esc(s.textContent)}</span>`).join("");
     const live = el.dataset.url ? `<a class="btn btn-coral" href="${esc(el.dataset.url)}" target="_blank" rel="noopener noreferrer">Visit live site ↗</a>` : "";

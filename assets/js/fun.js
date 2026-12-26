@@ -100,11 +100,22 @@
   document.addEventListener("click", (e) => { if (e.target.closest("[data-top]")) goTop(); });
   addEventListener("wheel", () => { if (scrolling) { scrolling = false; root.style.scrollBehavior = ""; } }, { passive: true });
 
-  /* smooth wheel scrolling on desktop */
+  /* smooth wheel scrolling on desktop (native pass-through for laptop trackpads) */
   if (!matchMedia("(pointer: coarse)").matches) {
-    let tgt = 0, cur = 0, raf = 0, lastT = 0;
+    let tgt = 0, cur = 0, raf = 0, lastT = 0, lastWheelT = 0;
     const maxY = () => Math.max(0, root.scrollHeight - innerHeight);
     const innerScroll = (el, dy) => { for (; el && el !== document.body && el !== root; el = el.parentElement) { const o = getComputedStyle(el).overflowY; if (/(auto|scroll)/.test(o) && el.scrollHeight > el.clientHeight + 1 && ((dy < 0 && el.scrollTop > 0) || (dy > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1))) return true; } return false; };
+    const isTrackpad = (e, now) => {
+      if (e.deltaMode !== 0) return false;
+      const absY = Math.abs(e.deltaY);
+      const dt = now - lastWheelT;
+      if (absY === 0) return true;
+      if (typeof e.wheelDeltaY === "number" && e.wheelDeltaY !== 0 && Math.abs(e.wheelDeltaY) % 120 !== 0) return true;
+      if (!Number.isInteger(e.deltaY)) return true;
+      if (absY < 48) return true;
+      if (dt < 38 && absY < 96) return true;
+      return false;
+    };
     const tick = (now) => {
       const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
       cur += (tgt - cur) * (1 - Math.pow(0.002, dt));
@@ -114,9 +125,17 @@
     addEventListener("wheel", (e) => {
       if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || innerScroll(e.target, e.deltaY)) return;
       if (getComputedStyle(root).overflow === "hidden" || getComputedStyle(document.body).overflow === "hidden") return;
+      const now = performance.now();
+      const pad = isTrackpad(e, now);
+      lastWheelT = now;
+      if (pad) {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; root.style.scrollBehavior = ""; }
+        cur = tgt = scrollY;
+        return;
+      }
       e.preventDefault(); scrolling = false;
       const d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
-      if (!raf) { cur = tgt = scrollY; root.style.scrollBehavior = "auto"; lastT = performance.now(); raf = requestAnimationFrame(tick); }
+      if (!raf) { cur = tgt = scrollY; root.style.scrollBehavior = "auto"; lastT = now; raf = requestAnimationFrame(tick); }
       tgt = Math.max(0, Math.min(maxY(), tgt + d));
     }, { passive: false });
   }
@@ -185,6 +204,11 @@
     cacti.forEach(drawCactus); drawDino(t);
   };
   requestAnimationFrame(frame);
+
+  const FUN_KEY = "ayyan-fun-mode";
+  let funOn = (() => { try { return localStorage.getItem(FUN_KEY) !== "off"; } catch (e) { return true; } })();
+  if (!funOn) root.setAttribute("data-fun", "off");
+  const isFunOn = () => funOn;
 
   /* fx layer for page-attached elements */
   const fx = document.createElement("div"); fx.id = "fx"; fx.setAttribute("aria-hidden", "true"); document.body.appendChild(fx);
@@ -773,7 +797,7 @@
   SAY.van = mix(EXH, ["A van is coming!", "Is that a school van?", "So many passengers!", "Where are they going?", "Everybody is getting out!", "Hello, passengers!", "Is there a seat for me?", "That van is so full!", "Let me wave at them!", "The van is parked on a button!"]);
   let nudge = 0; addEventListener("pointermove", () => { nudge = performance.now(); }, { passive: true });
   let lastSay = 0, sayT = 0;
-  const hsay = (t, force) => { const n = performance.now(); if (!force && n - lastSay < 6000) return; lastSay = n;
+  const hsay = (t, force) => { if (!isFunOn()) return; const n = performance.now(); if (!force && n - lastSay < 6000) return; lastSay = n;
     const msg = t || pickOf(SAY.idle);
     bub.textContent = msg;
     if (/\b(theme|paint button|dark mode)\b/i.test(msg)) window.dispatchEvent(new Event("ayyan-theme-hint"));
@@ -784,7 +808,7 @@
     let seen = {};
     try { seen = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
     const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) {} };
-    const say = (text) => { if (document.hidden) return; hsay(text, true); clearTimeout(sayT); sayT = setTimeout(() => bub.classList.remove("on"), 4500); lastSay = performance.now(); };
+    const say = (text) => { if (!isFunOn() || document.hidden) return; hsay(text, true); clearTimeout(sayT); sayT = setTimeout(() => bub.classList.remove("on"), 4500); lastSay = performance.now(); };
     const found = (key, text) => { if (seen[key]) return; seen[key] = 1; keep(); setTimeout(() => say(text), 700); };
     const page = document.body.dataset.page;
     seen["p-" + page] = 1; keep();
@@ -1024,13 +1048,7 @@
     };
     hero.addEventListener("pointermove", mv); hero.addEventListener("pointerup", up); hero.addEventListener("pointercancel", up); mv(e);
   });
-  (async () => {
-    await wait(1500);
-    for (;;) {
-      try { await heroStep(); } catch (e) { document.querySelectorAll(".h-on, .h-res").forEach((el) => el.classList.remove("h-on", "h-res")); hbtn = null; hmode = "none"; hero.classList.remove("walk", "air"); }
-      await wait(rnd(250, 700));
-    }
-  })();
+  /* Mario loop is started via startHeroLoop() when Fun Mode is on */
   /* extra toys */
   const mkToy = (cls, svg) => { const e = document.createElement("div"); e.className = "toy " + cls; e.setAttribute("aria-hidden", "true"); e.innerHTML = svg; fx.appendChild(e); return e; };
   const mkFx = (cls) => { const e = document.createElement("div"); e.className = cls; e.setAttribute("aria-hidden", "true"); fx.appendChild(e); return e; };
@@ -1138,7 +1156,7 @@
   let pbRaf = 0;
   const headOf = (el) => (el && (el.querySelector(".hd") || el));
   function pSay(role, host, text, ms) {
-    if (!host) return;
+    if (!isFunOn() || !host) return;
     let o = pb[role];
     if (!o) { const e = document.createElement("div"); e.className = "pbub"; e.setAttribute("aria-hidden", "true"); fx.appendChild(e); o = pb[role] = { e }; }
     const r = PROLE[role] || [role, "#fff"];
@@ -1248,17 +1266,92 @@
     van: async () => { try { await vanRun(); } catch (e) { van.classList.remove("on"); pax.forEach((x) => x.classList.remove("on", "walk")); pHush(); } },
   };
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  (async () => {
+  let heroLoopStarted = false;
+  let toyLoopStarted = false;
+
+  const stopAllFun = () => {
+    tok++; htok++;
+    held = false; dropping = false; busyTow = false; hheld = false; hdrop = false; toyBusy = false;
+    hide();
+    if (bub) bub.classList.remove("on");
+    clearTimeout(sayT);
+    plane.classList.remove("on", "ej");
+    chute.classList.remove("on", "landed", "pre"); chute.style.opacity = "";
+    amb.classList.remove("on", "siren");
+    rocket.classList.remove("on", "lit");
+    boat.classList.remove("on", "over");
+    swimmer.classList.remove("on");
+    fline.style.opacity = 0; bob.style.opacity = 0;
+    bike.classList.remove("on", "rev"); bike.style.opacity = "";
+    heli.classList.remove("on");
+    rope.classList.remove("on");
+    hfall.classList.remove("on");
+    van.classList.remove("on");
+    pax.forEach((e) => { e.classList.remove("on", "walk"); e.style.opacity = ""; });
+    hero.classList.remove("on", "walk", "air", "held");
+    hbtn = null; hmode = "none";
+    [...mblks].forEach((el) => { mblks.delete(el); el.remove(); });
+    document.querySelectorAll(".water, .jfish").forEach((el) => el.remove());
+    document.querySelectorAll(".f1-dip, .b-dip, .b-heavy, .b-thud, .b-hit, .h-on, .h-res").forEach((el) => {
+      el.classList.remove("f1-dip", "b-dip", "b-heavy", "b-thud", "b-hit", "h-on", "h-res");
+      if (el.classList.contains("btn")) {
+        el.style.translate = ""; el.style.rotate = ""; el.style.scale = ""; el.style.opacity = ""; el.style.transition = "";
+      }
+    });
+    pHush();
+    if (snd.stopV) snd.stopV();
+  };
+
+  const startHeroLoop = () => {
+    if (heroLoopStarted) return;
+    heroLoopStarted = true;
+    (async () => {
+      await wait(1500);
+      for (;;) {
+        while (!isFunOn() || document.hidden) await wait(400);
+        try { await heroStep(); } catch (e) { document.querySelectorAll(".h-on, .h-res").forEach((el) => el.classList.remove("h-on", "h-res")); hbtn = null; hmode = "none"; hero.classList.remove("walk", "air"); }
+        await wait(rnd(250, 700));
+      }
+    })();
+  };
+
+  const startToyLoop = () => {
+    if (toyLoopStarted) return;
     if (matchMedia("(max-width: 860px), (pointer: coarse)").matches) return; /* no vehicles on phones */
-    await wait(3000);
-    let bag = ["boat", "rocket", "van", "heli", "car", "plane", "bike"], last = ""; /* first round: car, bike, plane, rocket, boat; after that random order */
-    for (;;) {
-      while (held || dropping || document.hidden || hmode === "blocks") await wait(400);
-      if (!bag.length) bag = shuffle(["car", "plane", "bike", "rocket", "boat", "heli", "van"]);
-      let k = bag.pop(); if (k === last && bag.length) { bag.unshift(k); k = bag.pop(); }
-      last = k;
-      toyBusy = true; try { await Promise.race([acts[k](), wait(150000)]); } catch (e) {} toyBusy = false;
-      await wait(rnd(5000, 9000)); /* rest between two toys */
+    toyLoopStarted = true;
+    (async () => {
+      await wait(3000);
+      let bag = ["boat", "rocket", "van", "heli", "car", "plane", "bike"], last = "";
+      for (;;) {
+        while (!isFunOn() || held || dropping || document.hidden || hmode === "blocks") await wait(400);
+        if (!bag.length) bag = shuffle(["car", "plane", "bike", "rocket", "boat", "heli", "van"]);
+        let k = bag.pop(); if (k === last && bag.length) { bag.unshift(k); k = bag.pop(); }
+        last = k;
+        toyBusy = true; try { await Promise.race([acts[k](), wait(150000)]); } catch (e) {} toyBusy = false;
+        await wait(rnd(5000, 9000)); /* rest between two toys */
+      }
+    })();
+  };
+
+  const setFunMode = (on) => {
+    funOn = !!on;
+    if (funOn) {
+      root.removeAttribute("data-fun");
+      startHeroLoop();
+      startToyLoop();
+    } else {
+      root.setAttribute("data-fun", "off");
+      stopAllFun();
     }
-  })();
+  };
+  window.AyyanFun = { isOn: isFunOn, set: setFunMode };
+  addEventListener("ayyan-fun-mode", (e) => {
+    const on = e && e.detail ? !!e.detail.on : (localStorage.getItem(FUN_KEY) !== "off");
+    setFunMode(on);
+  });
+
+  if (funOn) {
+    startHeroLoop();
+    startToyLoop();
+  }
 })();

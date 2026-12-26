@@ -148,7 +148,8 @@
     let url;
     try { url = new URL(raw, location.href); } catch (err) { return; }
     if (url.origin !== location.origin) return;
-    if (url.pathname === location.pathname && url.search === location.search) return;
+    const normPath = (p) => (p || "/").replace(/\/index\.html$/i, "").replace(/\.html$/i, "").replace(/\/+$/, "") || "/";
+    if (normPath(url.pathname) === normPath(location.pathname) && url.search === location.search) return;
 
     e.preventDefault();
     leaving = true;

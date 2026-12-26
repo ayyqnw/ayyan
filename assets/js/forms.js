@@ -1,4 +1,4 @@
-/* Contact form: step by step. Opens the visitor's email app with a ready draft. */
+/* Contact form: step by step. Submits directly via Web3Forms with email chooser fallback. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -328,7 +328,7 @@
       const n = num(S.bud), ids = Object.keys(S.items);
       const items = ids.map((id) => { const it = itemById(id), x = S.items[id]; return `- ${it.t}: ${x.n} ${it.u}` + (num(x.b) ? ` (budget for this: ${fmt(num(x.b))} ${S.cur})` : ""); });
       const dl = S.nohurry ? "No hurry" : num(S.dl) ? `${S.dl} ${S.dlu}` : "";
-      const code = dialFor(S.country) || S.pcode;
+      const code = S.pcode || dialFor(S.country);
       const fullPhone = S.phone.trim() ? `${code && code !== "+" && !S.phone.trim().startsWith("+") ? code + " " : ""}${S.phone.trim()}` : "";
       const lines = [
         "NEW PROJECT ENQUIRY", "",
@@ -338,12 +338,12 @@
         "TIME", L("Deadline", dl), L("Start", S.start), L("Most important", S.matter), "",
         "DETAILS", L("Idea", S.details.trim()), L("Example links", S.link.trim()), L("Content (text, photos)", S.content), L("Domain / hosting", S.dom),
       ];
-      const ok = lines.filter((x) => x !== null); return ok.filter((x, i) => x !== "" || (i && ok[i - 1] !== "")).join("\n").slice(0, 3900);
+      const ok = lines.filter((x) => x !== null); return ok.filter((x, i) => x !== "" || (i && ok[i - 1] !== "")).join("\n");
     }
     function summary() {
       const n = num(S.bud), ids = Object.keys(S.items), p = (t) => (t ? `<p>${t}</p>` : "");
       const sec = (i, h, body) => `<section><h4>${h}<button type="button" data-go="${i}">Edit</button></h4>${body}</section>`;
-      const code = dialFor(S.country) || S.pcode;
+      const code = S.pcode || dialFor(S.country);
       const fullPhone = S.phone.trim() ? `${code && code !== "+" && !S.phone.trim().startsWith("+") ? code + " " : ""}${S.phone.trim()}` : "";
       const place = [S.city.trim(), S.country.trim()].filter(Boolean).join(", ");
       return sec(0, "You", p(esc(S.name)) + p(esc(S.email)) + p(esc(fullPhone)) + p(esc(place)) + p("Reply by: " + esc(S.reply))) +
@@ -380,23 +380,15 @@
         box.appendChild(dot);
       }
     };
-    const gmailUrl = (mailto) => {
-      try {
-        const [path, query = ""] = mailto.slice(7).split("?");
-        const q = new URLSearchParams(query.replace(/\+/g, "%2B"));
-        return "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(decodeURIComponent(path)) +
-          "&su=" + encodeURIComponent(q.get("subject") || "") + "&body=" + encodeURIComponent(q.get("body") || "");
-      } catch (e) { return mailto; }
-    };
-    const isMob = () => /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
-    const openMail = (url) => {
-      if (!url) return;
-      if (isMob()) { location.href = url; return; }
-      const g = gmailUrl(url);
-      let tab = null;
-      try { tab = window.open(g, "_blank"); } catch (e) {}
-      if (tab) { try { tab.opener = null; } catch (e) {} }
-      else { location.href = url; }
+    const WEB3FORMS_KEY = "67baff2b-68bf-4e75-9db7-05978b4d6935";
+    const sendBtn = $("#csend");
+    const fallbackBox = $("#cfallback");
+    const fallbackMail = $("#cmailto");
+    const fallbackCopy = $("#ccopyfail");
+    const hideFallback = () => { if (fallbackBox) fallbackBox.hidden = true; };
+    const showFallback = () => {
+      if (fallbackMail) fallbackMail.href = lastMailUrl || "mailto:contact@ayyan.dev";
+      if (fallbackBox) fallbackBox.hidden = false;
     };
     const RATE_KEY = "ayyan-sub-t";
     const RATE_MAX = 2;
@@ -422,34 +414,7 @@
       return Math.max(1, Math.ceil((RATE_WIN - (Date.now() - oldest)) / 60000));
     };
 
-    f.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (step < 5) return $("#wnext").click();
-      for (let k = 0; k < 3; k++) { const m = check(k); if (m) { go(k, true); return warn(m); } }
-      const mins = waitMins();
-      if (mins > 0) {
-        const msg = `You've already sent 2 enquiries in the last hour. Please wait about ${mins} min before sending another one, or email contact@ayyan.dev directly.`;
-        warn(msg);
-        return;
-      }
-      clr();
-      lastMsgText = build();
-      lastMailUrl = "mailto:contact@ayyan.dev?subject=" + encodeURIComponent("Project enquiry from " + S.name.trim()) + "&body=" + encodeURIComponent(lastMsgText.slice(0, 1800).replace(/\r?\n/g, "\r\n"));
-      const again = $("#copenagain");
-      if (again) again.href = isMob() ? lastMailUrl : gmailUrl(lastMailUrl);
-      saveSubTime();
-      openMail(lastMailUrl);
-      resetForm();
-      $("#wmain").hidden = true;
-      const done = $("#wdone");
-      if (done) {
-        done.hidden = false;
-        done.classList.remove("play"); void done.offsetWidth; done.classList.add("play");
-      }
-      burstConfetti();
-      window.dispatchEvent(new Event("mario-coin"));
-    });
-    $("#ccopymsg")?.addEventListener("click", async (e) => {
+    const copyHandler = async (e) => {
       const b = e.currentTarget, orig = b.textContent;
       if (!lastMsgText) return;
       try {
@@ -460,8 +425,73 @@
       }
       catch (err) { b.textContent = "Copy failed"; }
       setTimeout(() => { b.textContent = orig; b.classList.remove("is-copied"); }, 2200);
+    };
+
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (step < 5) return $("#wnext").click();
+      /* Honeypot check: abort silently so bots do not waste Web3Forms quota */
+      const hp = $("#cs");
+      if (hp && hp.value.trim()) return;
+      for (let k = 0; k < 3; k++) { const m = check(k); if (m) { go(k, true); return warn(m); } }
+      const mins = waitMins();
+      if (mins > 0) {
+        const msg = `You've already sent 2 enquiries in the last hour. Please wait about ${mins} min before sending another one, or email contact@ayyan.dev directly.`;
+        warn(msg);
+        return;
+      }
+      clr();
+      hideFallback();
+      const visitorName = S.name.trim();
+      const visitorEmail = S.email.trim();
+      lastMsgText = build();
+      lastMailUrl = "mailto:contact@ayyan.dev?subject=" + encodeURIComponent("New project enquiry from " + visitorName) + "&body=" + encodeURIComponent(lastMsgText.slice(0, 1800).replace(/\r?\n/g, "\r\n"));
+
+      const fd = new FormData();
+      fd.append("access_key", WEB3FORMS_KEY);
+      fd.append("subject", "New project enquiry from " + visitorName);
+      fd.append("from_name", "ayyan.dev Portfolio");
+      fd.append("name", visitorName);
+      fd.append("email", visitorEmail);
+      fd.append("replyto", visitorEmail);
+      fd.append("message", lastMsgText);
+
+      const origLabel = sendBtn ? sendBtn.textContent : "Send enquiry →";
+      if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = "Sending..."; }
+
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", { method: "POST", body: fd });
+        let data = null;
+        try { data = await res.json(); } catch (err) {}
+        if (!res.ok || !data || !data.success) {
+          throw new Error((data && data.message) || "Could not send right now. Please try again.");
+        }
+        saveSubTime();
+        resetForm();
+        $("#wmain").hidden = true;
+        const done = $("#wdone");
+        if (done) {
+          done.hidden = false;
+          done.classList.remove("play"); void done.offsetWidth; done.classList.add("play");
+        }
+        burstConfetti();
+        window.dispatchEvent(new Event("mario-coin"));
+      } catch (err) {
+        warn((err && err.message) ? `Couldn't send your enquiry: ${err.message}` : "Couldn't send your enquiry right now. Please copy it or send via email instead.");
+        showFallback();
+      } finally {
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = origLabel; }
+      }
+    });
+    $("#ccopymsg")?.addEventListener("click", copyHandler);
+    fallbackCopy?.addEventListener("click", copyHandler);
+    fallbackMail?.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (window.ayMail) window.ayMail(lastMailUrl || fallbackMail.href);
+      else location.href = lastMailUrl || fallbackMail.href;
     });
     $("#cagain").addEventListener("click", () => {
+      hideFallback();
       resetForm();
       $("#wdone").hidden = true; $("#wmain").hidden = false; go(0, true);
     });

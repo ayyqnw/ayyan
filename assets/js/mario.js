@@ -1,11 +1,17 @@
 /* mario.js: sound button (shows if sound really works) and the coin sound */
 (() => {
   const SND = window.AyyanSound; if (!SND) return;
+  const isFunOn = () => { try { return localStorage.getItem("ayyan-fun-mode") !== "off"; } catch (e) { return true; } };
   const dock = document.createElement("div");
   dock.className = "mx-dock";
   dock.innerHTML = '<button class="mx-snd" type="button"></button>';
+  if (!isFunOn()) dock.hidden = true;
   document.body.append(dock);
   const b = dock.querySelector(".mx-snd");
+  addEventListener("ayyan-fun-mode", (e) => {
+    const on = e && e.detail ? !!e.detail.on : isFunOn();
+    dock.hidden = !on;
+  });
   /* on = sound works, off = user muted, lock = the browser still waits for the first tap */
   const state = () => (SND.isMuted() ? "off" : SND.ctx() && SND.ctx().state === "running" ? "on" : "lock");
   let shown = "";
@@ -26,7 +32,7 @@
   /* Mario-style coin "ding": a short note, then a longer higher one */
   window.addEventListener("mario-coin", () => {
     try {
-      if (SND.isMuted()) return;
+      if (!isFunOn() || SND.isMuted()) return;
       const ac = SND.ctx(), out = SND.out(); if (!ac || !out || ac.state !== "running") return;
       const t = ac.currentTime;
       [988, 1319].forEach((f, i) => {

@@ -81,25 +81,57 @@
   };
   document.querySelectorAll("[data-hscroll]").forEach(swipe);
 
-  /* home page: website cards come from the list below (picture of the home page) */
+  /* home page: website cards come from list.js, loaded progressively 5 at a time */
   const host = document.getElementById("home-sites");
   if (host) {
-    const DEF = window.AY_PROJECTS || [];
-    const safe = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
+    const BATCH = 5;
+    const FALLBACK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="#c2d5e9"/><rect x="30" y="22" width="260" height="156" rx="8" fill="#fcf6e9" stroke="#1e2548" stroke-width="3"/><rect x="30" y="22" width="260" height="22" rx="8" fill="#1e2548"/><rect x="46" y="62" width="110" height="12" rx="3" fill="#1e2548"/><rect x="46" y="82" width="80" height="10" rx="3" fill="#1e2548" opacity=".4"/><rect x="46" y="108" width="50" height="18" rx="9" fill="#f0836a"/><rect x="176" y="60" width="98" height="70" rx="6" fill="#f6c551"/></svg>');
+    const DEF = (window.AY_PROJECTS || []).filter((s) => /^https?:\/\//i.test(s.url || ""));
     const img = (s) => (/^(https?:\/\/|uploads\/|assets\/)/i.test(s.image || "") ? s.image : "https://s.wordpress.com/mshots/v1/" + encodeURIComponent(s.url) + "?w=1000&h=650");
     const cols = ["yellow", "blue", "sage", "coral"];
-    const build = (list) => {
+    const ctaCard = host.querySelector(".note-cta");
+    let loaded = 0;
+
+    const loadNext = (resetScroll) => {
+      if (loaded >= DEF.length) return 0;
+      const slice = DEF.slice(loaded, loaded + BATCH);
       const frag = document.createDocumentFragment();
-      list.filter((s) => safe(s.url)).forEach((s, i) => {
+      slice.forEach((s, k) => {
+        const i = loaded + k;
         const el = document.createElement("article");
-        el.className = "note has-photo " + cols[i % 4]; el.dataset.url = s.url;
+        el.className = "note has-photo " + cols[i % 4];
+        el.dataset.url = s.url;
         el.innerHTML = `<div class="note-photo"><img src="${esc(img(s))}" alt="Home page of ${esc(s.name)}" width="1000" height="650" loading="lazy" draggable="false"></div><span class="eyebrow">Website</span><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p><div class="tags">${String(s.tags || "").split(",").map((t) => t.trim()).filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join("")}</div>`;
-        el.querySelector("img").addEventListener("error", (e) => { e.target.remove(); }, { once: true });
-        frag.appendChild(el); window.AyModal && window.AyModal.bind(el);
+        el.querySelector("img").addEventListener("error", (e) => { e.target.src = FALLBACK; }, { once: true });
+        frag.appendChild(el);
+        window.AyModal && window.AyModal.bind(el);
       });
-      host.prepend(frag);
-      if (host._resetStart) host._resetStart();
+      if (ctaCard) host.insertBefore(frag, ctaCard);
+      else host.appendChild(frag);
+      loaded += slice.length;
+      if (resetScroll && host._resetStart) host._resetStart();
+      return slice.length;
     };
-    build(DEF);
+
+    loadNext(true);
+
+    let loadingMore = false;
+    const maybeLoadMore = () => {
+      if (loadingMore || loaded >= DEF.length) return;
+      const remain = host.scrollWidth - (host.scrollLeft + host.clientWidth);
+      if (remain < Math.max(host.clientWidth * 0.9, 420)) {
+        loadingMore = true;
+        loadNext(false);
+        requestAnimationFrame(() => { loadingMore = false; });
+      }
+    };
+    host.addEventListener("scroll", maybeLoadMore, { passive: true });
+    const wrap = host.closest("[data-hscroll]");
+    if (wrap) {
+      wrap.addEventListener("click", (e) => {
+        const nextBtn = e.target.closest('.hs-btn[aria-label="Next"]');
+        if (nextBtn) maybeLoadMore();
+      }, true);
+    }
   }
 })();

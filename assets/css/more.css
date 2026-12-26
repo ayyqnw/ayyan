@@ -212,7 +212,8 @@ html[data-theme="dark"][data-skin="mono"] :is(.btn-coral, .btn-yellow, .pill, .n
   .wz-done.play .wz-check { animation: wzBadgePop .5s cubic-bezier(.22, 1.5, .36, 1) !important; }
   .wz-confetti i { animation: wzConf .95s cubic-bezier(.16, .84, .32, 1) forwards !important; }
 }
-.wz-fallback { margin-top: 12px; }
+.wz-fallback { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.wz-fallback[hidden] { display: none !important; }
 /* country dropdown */
 .wz-cbox { position: relative; }
 .wz-cbox input { padding-right: 40px !important; }
@@ -243,4 +244,28 @@ html[data-theme="dark"][data-skin="mono"] :is(.btn-coral, .btn-yellow, .pill, .n
 .wz-pop-btns button { cursor: pointer; padding: 10px 16px; border: 2px solid var(--navy, #1e2548); border-radius: 999px; background: var(--cream, #f3e8d4); color: var(--navy, #1e2548); font: 800 13.5px/1 var(--sans, system-ui, sans-serif); transition: background-color .15s ease, transform .15s ease; }
 .wz-pop-btns button:hover { background: var(--yellow, #f6c551); color: #1e2548; transform: translateY(-1px); }
 .wz-pop-btns button:focus-visible { outline: 3px solid var(--coral, #f0836a); outline-offset: 2px; }
+/* desktop email chooser modal */
+.mail-pop { width: min(360px, 100%); }
+.mail-pop-list { display: grid; gap: 9px; }
+.mail-pop-list button { width: 100%; cursor: pointer; padding: 11px 16px; border: 2px solid var(--navy, #1e2548); border-radius: 999px; background: var(--cream, #f3e8d4); color: var(--navy, #1e2548); font: 800 14px/1 var(--sans, system-ui, sans-serif); transition: background-color .15s ease, transform .15s ease; }
+.mail-pop-list button:hover { background: var(--yellow, #f6c551); color: #1e2548; transform: translateY(-1px); }
+.mail-pop-list button[data-mail="gmail"] { background: var(--coral, #f0836a); color: #1e2548; }
+.mail-pop-list button[data-mail="gmail"]:hover { background: var(--yellow, #f6c551); }
+.mail-pop-list button:focus-visible { outline: 3px solid var(--coral, #f0836a); outline-offset: 2px; }
+/* fun mode toggle inside theme panel */
+.tm-fun { margin-top: 8px; }
+.tm-fun button { width: 100%; cursor: pointer; border: 2px solid #1e2548; background: #fff; color: #1e2548; border-radius: 999px; padding: 7px 10px; font: 700 12px/1 var(--sans, system-ui, sans-serif); transition: background-color .15s ease; }
+.tm-fun button:hover { background: #fff3c9; }
+.tm-fun button[aria-pressed="false"] { opacity: .72; }
+/* progressive project load animation */
+.sites-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.case.case-in { animation: rise .55s cubic-bezier(.2, .8, .2, 1) both; }
+html[data-fun="off"] #fx,
+html[data-fun="off"] .plane,
+html[data-fun="off"] .chute,
+html[data-fun="off"] .amb,
+html[data-fun="off"] .mx-dock,
+html[data-fun="off"] .pbub,
+html[data-fun="off"] .hbub,
+html[data-fun="off"] .mblk { display: none !important; }
 @media (max-width: 600px) { .wz-two { grid-template-columns: 1fr; } .wz-money { grid-template-columns: 96px 1fr; } .wz-split div { grid-template-columns: 1fr 112px; } .wz-nav .btn { padding-left: 16px; padding-right: 16px; } }

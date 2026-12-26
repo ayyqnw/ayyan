@@ -150,16 +150,125 @@ document.addEventListener("click", (e) => {
   try { history.replaceState(null, "", hash); } catch (err) {}
 });
 
-function buildGmailLink(mailto) {
-  const [rawPath, rawQuery = ""] = mailto.slice(7).split("?");
+function parseMailto(mailto) {
+  const [rawPath = "", rawQuery = ""] = String(mailto || "").slice(7).split("?");
   const to = decodeURIComponent(rawPath || "contact@ayyan.dev");
   const q = new URLSearchParams(rawQuery.replace(/\+/g, "%2B"));
-  const params = new URLSearchParams({ view: "cm", fs: "1", to });
-  const su = q.get("subject");
-  const body = q.get("body");
-  if (su) params.set("su", su);
-  if (body) params.set("body", body);
-  return "https://mail.google.com/mail/?" + params.toString();
+  return {
+    to,
+    subject: q.get("subject") || "",
+    body: q.get("body") || "",
+    raw: mailto,
+  };
+}
+
+function buildMailLinks(info) {
+  const gmailParams = new URLSearchParams({ view: "cm", fs: "1", to: info.to });
+  const outlookParams = new URLSearchParams({ to: info.to });
+  const yahooParams = new URLSearchParams({ to: info.to });
+  if (info.subject) {
+    gmailParams.set("su", info.subject);
+    outlookParams.set("subject", info.subject);
+    yahooParams.set("subject", info.subject);
+  }
+  if (info.body) {
+    gmailParams.set("body", info.body);
+    outlookParams.set("body", info.body);
+    yahooParams.set("body", info.body);
+  }
+  return {
+    gmail: "https://mail.google.com/mail/?" + gmailParams.toString(),
+    outlook: "https://outlook.live.com/mail/0/deeplink/compose?" + outlookParams.toString(),
+    yahoo: "https://compose.mail.yahoo.com/?" + yahooParams.toString(),
+    mailto: info.raw,
+  };
+}
+
+let mailPop = null;
+let mailInfo = null;
+let mailPrevFocus = null;
+
+function closeMailPop() {
+  if (!mailPop || !mailPop.classList.contains("on")) return;
+  mailPop.classList.remove("on");
+  if (mailPrevFocus && typeof mailPrevFocus.focus === "function") {
+    mailPrevFocus.focus({ preventScroll: true });
+    mailPrevFocus = null;
+  }
+}
+
+function openMailTab(url, fallback) {
+  let tab = null;
+  try { tab = window.open(url, "_blank", "noopener,noreferrer"); } catch (err) {}
+  if (tab) { try { tab.opener = null; } catch (err) {} }
+  else if (fallback) location.href = fallback;
+}
+
+function ensureMailPop() {
+  if (mailPop) return mailPop;
+  mailPop = document.createElement("div");
+  mailPop.className = "wz-pop-bg mail-pop-bg";
+  mailPop.setAttribute("role", "dialog");
+  mailPop.setAttribute("aria-modal", "true");
+  mailPop.setAttribute("aria-labelledby", "mail-pop-title");
+  mailPop.innerHTML =
+    '<div class="wz-pop mail-pop">' +
+      '<button type="button" class="wz-pop-x" aria-label="Close">×</button>' +
+      '<h4 id="mail-pop-title">Send an email</h4>' +
+      '<p class="mail-pop-to"></p>' +
+      '<div class="mail-pop-list">' +
+        '<button type="button" data-mail="gmail">Gmail</button>' +
+        '<button type="button" data-mail="outlook">Outlook</button>' +
+        '<button type="button" data-mail="yahoo">Yahoo Mail</button>' +
+        '<button type="button" data-mail="default">Default Mail App</button>' +
+        '<button type="button" data-mail="copy">Copy email address</button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(mailPop);
+
+  mailPop.addEventListener("click", async (e) => {
+    if (e.target === mailPop || e.target.closest(".wz-pop-x")) {
+      closeMailPop();
+      return;
+    }
+    const btn = e.target.closest("[data-mail]");
+    if (!btn || !mailInfo) return;
+    const action = btn.dataset.mail;
+    const links = buildMailLinks(mailInfo);
+    if (action === "gmail") {
+      openMailTab(links.gmail, links.mailto);
+      closeMailPop();
+    } else if (action === "outlook") {
+      openMailTab(links.outlook, links.mailto);
+      closeMailPop();
+    } else if (action === "yahoo") {
+      openMailTab(links.yahoo, links.mailto);
+      closeMailPop();
+    } else if (action === "default") {
+      closeMailPop();
+      location.href = links.mailto;
+    } else if (action === "copy") {
+      const orig = btn.textContent;
+      try {
+        await window.ayCopy(mailInfo.to);
+        btn.textContent = "Copied ✓";
+        btn.classList.remove("is-copied");
+        void btn.offsetWidth;
+        btn.classList.add("is-copied");
+      } catch (err) {
+        btn.textContent = mailInfo.to;
+      }
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove("is-copied");
+      }, 2200);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeMailPop();
+  });
+  return mailPop;
 }
 
 window.ayMail = (url) => {
@@ -168,11 +277,14 @@ window.ayMail = (url) => {
     location.href = url;
     return;
   }
-  const link = buildGmailLink(url);
-  let tab = null;
-  try { tab = window.open(link, "_blank"); } catch (err) {}
-  if (tab) { try { tab.opener = null; } catch (err) {} }
-  else location.href = link;
+  mailInfo = parseMailto(url);
+  const pop = ensureMailPop();
+  const toEl = pop.querySelector(".mail-pop-to");
+  if (toEl) toEl.textContent = "Choose how you'd like to email " + mailInfo.to + ":";
+  mailPrevFocus = document.activeElement;
+  pop.classList.add("on");
+  const closeBtn = pop.querySelector(".wz-pop-x");
+  if (closeBtn) closeBtn.focus({ preventScroll: true });
 };
 
 document.addEventListener("click", (e) => {
