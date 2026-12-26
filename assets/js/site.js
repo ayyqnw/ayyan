@@ -170,8 +170,9 @@ window.ayMail = (url) => {
   }
   const link = buildGmailLink(url);
   let tab = null;
-  try { tab = window.open(link, "_blank", "noopener"); } catch (err) {}
-  if (!tab) location.href = link;
+  try { tab = window.open(link, "_blank"); } catch (err) {}
+  if (tab) { try { tab.opener = null; } catch (err) {} }
+  else location.href = link;
 };
 
 document.addEventListener("click", (e) => {
