@@ -56,7 +56,7 @@
     const TITLES = ["You", "What you need", "Budget", "Time", "Details", "Check"];
     tabs.innerHTML = TITLES.map((t, i) => `<li><button type="button" role="tab" data-go="${i}"><span>${i + 1}</span>${t}</button></li>`).join("");
 
-    /* ----- step 2: what you need, with a number for each thing ----- */
+    /* form sections */
     const wi = $("#witems");
     wi.innerHTML = ITEMS.map((it) => `<div class="wz-item" data-id="${it.id}"><button type="button" aria-pressed="false"><b>${it.ico}</b><span>${it.t}<small>${it.d}</small></span></button>
       <div class="wz-qty"><label>How many ${it.u}?</label><button type="button" data-q="-1" aria-label="Less">−</button><input type="number" inputmode="numeric" min="1" max="999" value="${it.def}" data-q-in><button type="button" data-q="1" aria-label="More">+</button></div></div>`).join("");
@@ -174,7 +174,7 @@
       if (!e.target.closest(".wz-dbox")) setDOpen(false);
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setCOpen(false); setDOpen(false); hideReplyPop(); } });
-    /* ----- plain inputs (data-k) and chips ----- */
+    /* inputs & chips */
     $$("[data-k]", f).forEach((el) => {
       el.value = S[el.dataset.k] ?? "";
       el.addEventListener("input", () => { S[el.dataset.k] = el.value; if (el.dataset.k === "country") syncDial(true); save(); });
@@ -197,7 +197,7 @@
     }
     $("#cnohurry").addEventListener("click", () => { S.nohurry = !S.nohurry; if (S.nohurry) { S.dl = ""; $("#cdl").value = ""; } paintChips(); save(); });
 
-    /* ----- step 3: budget ----- */
+    /* budget */
     const QUICK = { PKR: [20000, 50000, 100000, 250000, 500000], USD: [100, 300, 700, 1500, 3000], GBP: [100, 250, 600, 1200, 2500], EUR: [100, 300, 700, 1400, 2800], AED: [400, 1000, 2500, 5000, 10000], SAR: [400, 1000, 2500, 5000, 10000] };
     function paintBudget() {
       const cur = S.cur; $("#ccur").value = cur;
@@ -249,7 +249,7 @@
       replyPop.classList.add("on");
     };
 
-    /* ----- moving between steps ----- */
+    /* navigation */
     const warn = (m) => {
       if (m === "Please choose the best way to reply.") { openReplyPop(() => go(1, true)); }
       st.textContent = m; st.style.color = "#b3402a";
@@ -290,7 +290,7 @@
     $("#wback").addEventListener("click", () => go(step - 1, true));
     f.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT" && step < 5) { e.preventDefault(); $("#wnext").click(); } });
 
-    /* ----- the message that is sent ----- */
+    /* email draft */
     const L = (a, b) => (b ? `${a}: ${b}` : null);
     function build() {
       const n = num(S.bud), ids = Object.keys(S.items);
@@ -321,7 +321,7 @@
         sec(4, "Details", p(esc(S.details)) + p(esc(S.link)) + p(esc(S.content)) + p(esc(S.dom)));
     }
 
-    /* ----- send, and show thank you card ----- */
+    /* submit & thank you */
     let lastMailUrl = "", lastMsgText = "";
     const resetForm = () => {
       S = blank();
@@ -365,15 +365,46 @@
       try { tab = window.open(g, "_blank", "noopener"); } catch (e) {}
       if (!tab) { location.href = url; }
     };
+    const RATE_KEY = "ayyan-sub-t";
+    const RATE_MAX = 2;
+    const RATE_WIN = 60 * 60 * 1000;
+    const getRecentSubs = () => {
+      const now = Date.now();
+      try {
+        const arr = JSON.parse(localStorage.getItem(RATE_KEY)) || [];
+        return Array.isArray(arr) ? arr.filter((t) => typeof t === "number" && now - t < RATE_WIN) : [];
+      } catch (e) { return []; }
+    };
+    const saveSubTime = () => {
+      try {
+        const arr = getRecentSubs();
+        arr.push(Date.now());
+        localStorage.setItem(RATE_KEY, JSON.stringify(arr));
+      } catch (e) {}
+    };
+    const waitMins = () => {
+      const arr = getRecentSubs();
+      if (arr.length < RATE_MAX) return 0;
+      const oldest = Math.min(...arr);
+      return Math.max(1, Math.ceil((RATE_WIN - (Date.now() - oldest)) / 60000));
+    };
+
     f.addEventListener("submit", (e) => {
       e.preventDefault();
       if (step < 5) return $("#wnext").click();
       for (let k = 0; k < 3; k++) { const m = check(k); if (m) { go(k, true); return warn(m); } }
+      const mins = waitMins();
+      if (mins > 0) {
+        const msg = `You've already sent 2 enquiries in the last hour. Please wait about ${mins} min before sending another one, or email contact@ayyan.dev directly.`;
+        warn(msg);
+        return;
+      }
       clr();
       lastMsgText = build();
       lastMailUrl = "mailto:contact@ayyan.dev?subject=" + encodeURIComponent("Project enquiry from " + S.name.trim()) + "&body=" + encodeURIComponent(lastMsgText.slice(0, 1800).replace(/\r?\n/g, "\r\n"));
       const again = $("#copenagain");
       if (again) again.href = isMob() ? lastMailUrl : gmailUrl(lastMailUrl);
+      saveSubTime();
       openMail(lastMailUrl);
       resetForm();
       $("#wmain").hidden = true;
@@ -388,7 +419,12 @@
     $("#ccopymsg")?.addEventListener("click", async (e) => {
       const b = e.currentTarget, orig = b.textContent;
       if (!lastMsgText) return;
-      try { await navigator.clipboard.writeText(lastMsgText); b.textContent = "Copied! ✓"; b.classList.add("is-copied"); }
+      try {
+        if (window.ayCopy) await window.ayCopy(lastMsgText);
+        else await navigator.clipboard.writeText(lastMsgText);
+        b.textContent = "Copied! ✓";
+        b.classList.remove("is-copied"); void b.offsetWidth; b.classList.add("is-copied");
+      }
       catch (err) { b.textContent = "Copy failed"; }
       setTimeout(() => { b.textContent = orig; b.classList.remove("is-copied"); }, 2200);
     });
