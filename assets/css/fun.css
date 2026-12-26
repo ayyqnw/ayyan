@@ -1,6 +1,6 @@
-/* fun.css: dark theme, nav pill hover, logo hover, cord switch, dino canvas, F1 car, small fixes */
+/* main site styles */
 
-/* ---------- dark theme ---------- */
+/* dark mode overrides */
 html[data-theme="dark"] {
   color-scheme: dark;
   --cream: #1a1a1a; --cream-2: #121212; --paper: #242424;
@@ -32,7 +32,7 @@ html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after { transit
 ::view-transition-new(root) { animation: themeReveal .75s cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes themeReveal { from { clip-path: circle(0 at var(--tx, 95%) var(--ty, 0)); } to { clip-path: circle(150% at var(--tx, 95%) var(--ty, 0)); } }
 
-/* ---------- pull cord (theme switch) ---------- */
+/* pull cord switch */
 .cord { position: fixed; top: 0; right: max(6px, 1vw); z-index: 60; width: 36px; height: 240px; pointer-events: none; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline: none; }
 .cord.pulling { cursor: grabbing; }
 .cord svg { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -51,13 +51,13 @@ html[data-theme="dark"] .cord .c-bead { fill: #2a2a2a; stroke: #f3e8d4; }
 .cord.pulling::after { opacity: 0; }
 @media (max-width: 860px) { .cord { height: 190px; right: 78px; } .cord::after { display: none; } }
 
-/* ---------- dino running in the background ---------- */
+/* dino background */
 .dino-bg { position: absolute; left: 0; bottom: 0; width: 100%; height: 140px; z-index: 0; pointer-events: none; opacity: .4; }
 footer { position: relative; }
 footer:not(.site-footer) { overflow: hidden; min-height: 120px; align-items: flex-end; }
 footer > .wrap, footer .footer-bottom { position: relative; z-index: 1; }
 
-/* ---------- logo hover ---------- */
+/* logo hover */
 .brand-mark, .mark { transition: box-shadow .3s; }
 .brand-name, .bn { transition: transform .35s cubic-bezier(.2, 1.3, .3, 1); }
 .brand:hover .brand-mark, .brand:hover .mark { animation: logoJump .85s cubic-bezier(.3, 1.2, .4, 1); }
@@ -73,7 +73,7 @@ footer > .wrap, footer .footer-bottom { position: relative; z-index: 1; }
 .mark { display: block; line-height: 40px; text-align: center; padding: 0; }
 .mark i { font-style: normal; }
 
-/* ---------- nav links: the whole box fills smoothly ---------- */
+/* nav pill hover */
 .nav-theme { display: none; }
 @media (min-width: 861px) {
   .site-nav { gap: 6px; }
@@ -95,12 +95,12 @@ footer > .wrap, footer .footer-bottom { position: relative; z-index: 1; }
   .nav-theme .nt-i { font-size: 18px; }
 }
 
-/* ---------- home swipe row: calm cards, no tilt, nothing cut at the left ---------- */
+/* home project carousel */
 .hs-track { padding-inline: 28px !important; scroll-padding-inline: 28px; overflow-anchor: none; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); }
 .hs-track .note { scroll-snap-align: start; transform: none !important; rotate: 0deg; animation: none !important; transition: translate .35s cubic-bezier(.2, 1.2, .3, 1), box-shadow .35s; }
 .hs-track .note:hover { translate: 0 -6px; box-shadow: 0 20px 28px -16px rgba(30, 37, 72, .5); }
 
-/* ---------- inviting "Your project" slot card ---------- */
+/* open slot card */
 .hs-track .note-cta {
   flex: 0 0 min(86vw, 430px);
   display: flex; flex-direction: column; justify-content: space-between;
@@ -141,7 +141,7 @@ footer > .wrap, footer .footer-bottom { position: relative; z-index: 1; }
   .note-cta p { font-size: 15px; }
 }
 
-/* ---------- footer: softer blobs, readable bottom line ---------- */
+/* footer blobs */
 .site-footer::before {
   background: radial-gradient(circle at 10% 30%, var(--coral) 0 11%, transparent 12%), radial-gradient(circle at 88% 20%, var(--yellow) 0 9%, transparent 10%),
     radial-gradient(circle at 62% 80%, var(--sage) 0 10%, transparent 11%), radial-gradient(circle at 34% 60%, var(--coral) 0 4%, transparent 5%);
@@ -150,7 +150,7 @@ footer > .wrap, footer .footer-bottom { position: relative; z-index: 1; }
 .footer-bottom { position: relative; z-index: 1; }
 .footer-bottom > span { color: var(--cream); text-shadow: 0 1px 6px rgba(14, 18, 48, .7); }
 
-/* ---------- back to top: calm, smooth ---------- */
+/* back to top */
 .top-link { background: linear-gradient(var(--yellow), var(--yellow)) 0 100% / 100% 0 no-repeat; transition: background-size .5s cubic-bezier(.2, .8, .2, 1), color .3s, transform .3s; }
 .top-link::after { display: none; }
 .top-link:hover { background-size: 100% 100%; color: var(--navy); transform: translateY(-2px); }
@@ -164,7 +164,7 @@ footer > .wrap, footer .footer-bottom { position: relative; z-index: 1; }
 .to-top.fly span:first-child { animation: arrowFly .7s ease; }
 @keyframes arrowFly { 0% { transform: none; } 45% { transform: translateY(-34px); opacity: 0; } 46% { transform: translateY(34px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
-/* ---------- the little F1 car (one only, rides on top of buttons) ---------- */
+/* car and tow */
 .f1, .tow { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; opacity: 0; will-change: transform; transition: opacity .3s; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .35)); }
 .f1 { width: 92px; height: 33px; } .tow { width: 130px; height: 40px; }
 .f1.on, .tow.on { opacity: 1; }
@@ -209,9 +209,14 @@ html[data-theme="dark"] :is(.card, .note, .tile, .mdl-panel, .wz-done) .btn-line
 html[data-theme="dark"] .site-nav a { color: #f3e8d4; }
 html[data-theme="dark"] .site-nav a:hover, html[data-theme="dark"] .site-nav a:focus-visible { color: #1e2548; }
 @media (min-width: 861px) {
-  .site-nav a[aria-current="page"] { box-shadow: none; }
-  .site-nav a[aria-current="page"]::after { display: block; left: 18px; right: 18px; bottom: 5px; transform: scaleX(1); }
+  .site-nav a[aria-current="page"] { background: var(--coral); color: #1e2548; font-weight: 700; border-radius: 14px; box-shadow: none; }
+  .site-nav a[aria-current="page"]::before { display: none; }
+  .site-nav a[aria-current="page"]::after { display: none; }
   .site-nav a:hover::after { display: none; }
+}
+html[data-theme="dark"] .site-nav a[aria-current="page"] { background: var(--coral); color: #1e2548; }
+@media (max-width: 860px) {
+  .site-nav a[aria-current="page"] { background: var(--coral); color: #1e2548; border-radius: 12px; padding: 12px 16px; margin: 4px 0; border-bottom: 0; font-weight: 700; }
 }
 .f1 .figure { opacity: 0; transform-box: fill-box; transform: translateY(9px); transition: transform .6s cubic-bezier(.3, 1.6, .4, 1), opacity .2s; }
 .f1.out .figure { opacity: 1; transform: translateY(-11px) scale(1.25); }
@@ -331,11 +336,11 @@ html[data-theme="dark"] .btn-yellow:is(:hover, :focus-visible) { color: #f3e8d4;
   .btn.h-on { translate: 0 2px; scale: 1 .985; }
 @media (max-width: 560px) { .pxhero { width: 24px; height: 30px; } }
 
-/* ---------- polish: clean button resting wave (no dark oval peeking at bottom) ---------- */
-.btn::before { top: 112% !important; }
-.btn:hover::before, .btn:focus-visible::before { top: 100% !important; }
+/* button wave resting state */
+.btn::before { top: 124% !important; opacity: 0; transition: translate .9s cubic-bezier(.2, .7, .2, 1), opacity .22s ease; }
+.btn:hover::before, .btn:focus-visible::before { top: 100% !important; opacity: 1; }
 
-/* ---------- staggered scroll reveal for cards, notes and steps ---------- */
+/* staggered reveals */
 .js .notes.reveal > *, .js .cards.reveal > *, .js .steps.reveal > * { opacity: 0; transform: translateY(20px); transition: opacity .55s ease, transform .55s cubic-bezier(.22, 1, .36, 1); }
 .js .notes.reveal.in > *, .js .cards.reveal.in > *, .js .steps.reveal.in > * { opacity: 1; transform: none; }
 .js .reveal.in > :nth-child(2) { transition-delay: .08s; }
@@ -344,7 +349,7 @@ html[data-theme="dark"] .btn-yellow:is(:hover, :focus-visible) { color: #f3e8d4;
 .js .reveal.in > :nth-child(5) { transition-delay: .32s; }
 .js .reveal.in > :nth-child(6) { transition-delay: .4s; }
 
-/* ---------- idea.php code window line-by-line fade-in ---------- */
+/* code preview lines */
 .js .reveal svg g[font-family*="monospace"] text { opacity: 0; transform: translateX(-8px); transition: opacity .4s ease, transform .4s ease; }
 .js .reveal.in svg g[font-family*="monospace"] text { opacity: 1; transform: none; }
 .js .reveal.in svg g[font-family*="monospace"] text:nth-child(n+3) { transition-delay: .1s; }
@@ -353,15 +358,15 @@ html[data-theme="dark"] .btn-yellow:is(:hover, :focus-visible) { color: #f3e8d4;
 .js .reveal.in svg g[font-family*="monospace"] text:nth-child(n+9) { transition-delay: .4s; }
 .js .reveal.in svg g[font-family*="monospace"] text:nth-child(n+11) { transition-delay: .5s; }
 
-/* ---------- subtle hero polaroid hover lift ---------- */
+/* polaroid hover */
 .hero-photo .polaroid, .hero-collage .polaroid { transition: transform .4s cubic-bezier(.22, 1, .36, 1), box-shadow .4s ease; }
 .hero-photo .polaroid:hover, .hero-collage .polaroid:hover { transform: translateY(-6px) rotate(0deg) !important; box-shadow: 0 22px 34px -18px rgba(30, 37, 72, .45); }
 
-/* ---------- copy button pop feedback ---------- */
+/* copy button feedback */
 .is-copied { animation: copyPop .32s cubic-bezier(.22, 1.5, .36, 1); background: var(--sage) !important; color: #1e2548 !important; border-color: #1e2548 !important; }
 @keyframes copyPop { 0% { transform: scale(.92); } 60% { transform: scale(1.07); } 100% { transform: scale(1); } }
 
-/* ---------- back-to-top circular scroll progress ring (mobile) ---------- */
+/* scroll progress ring */
 .to-top { border: 0 !important; background: conic-gradient(var(--coral) var(--sp, 0deg), rgba(252, 246, 233, .28) 0) !important; padding: 3px !important; }
 .to-top::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: rgba(30, 37, 72, .9); z-index: 0; transition: background-color .25s ease; }
 .to-top:hover::before { background: var(--coral); }
@@ -371,16 +376,16 @@ html[data-theme="dark"] .btn-yellow:is(:hover, :focus-visible) { color: #f3e8d4;
   .js .notes.reveal > *, .js .cards.reveal > *, .js .steps.reveal > *, .js .reveal svg g[font-family*="monospace"] text { opacity: 1 !important; transform: none !important; }
 }
 
-/* ---------- projects page: Show more / Show less ---------- */
+/* projects show more */
 .sites-more-wrap { display: flex; justify-content: center; margin: 12px 0 36px; }
 .case.case-in { animation: caseFadeIn .38s cubic-bezier(.22, 1, .36, 1); }
 @keyframes caseFadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
-/* ---------- cleaner single-line headings on wide screens ---------- */
+/* balanced headings */
 .cta h2 { max-width: 24ch; text-wrap: balance; }
 .section-head p { text-wrap: pretty; }
 
-/* ---------- mobile GPU relief: skip heavy footer blur on phones ---------- */
+/* mobile footer perf */
 @media (max-width: 860px), (pointer: coarse) {
   .site-footer::before { filter: none; opacity: .55; }
 }
