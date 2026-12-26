@@ -59,9 +59,13 @@
       `#loader b{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;border:3px solid var(--lfg);background:var(--lmark);color:#1e2548;box-shadow:5px 5px 0 var(--lacc);font-size:44px;animation:ldj .6s ease-in-out infinite alternate !important}` +
       `#loader i{display:block;width:148px;height:7px;border-radius:9px;background:var(--ltrk);overflow:hidden}` +
       `#loader i::after{content:"";display:block;height:100%;background:var(--lacc);transform-origin:left;animation:ldb .55s ease-out forwards !important}` +
+      `#loader.leaving i::after{animation:ldbPart .38s ease-out forwards !important}` +
+      `#loader.arriving i::after{animation:ldbEnd .2s ease-out forwards !important}` +
       `#loader span{opacity:.92;letter-spacing:.01em}` +
       `@keyframes ldj{to{transform:translateY(-12px) rotate(6deg)}}` +
-      `@keyframes ldb{from{transform:scaleX(0)}}`;
+      `@keyframes ldb{from{transform:scaleX(0)}to{transform:scaleX(1)}}` +
+      `@keyframes ldbPart{from{transform:scaleX(0)}to{transform:scaleX(.62)}}` +
+      `@keyframes ldbEnd{from{transform:scaleX(.62)}to{transform:scaleX(1)}}`;
     document.head.appendChild(st);
   };
 
@@ -105,7 +109,7 @@
 
   if (isFirstVisit || fromNav) {
     const label = fromNav || "Getting things ready...";
-    const box = makeBox(label, "");
+    const box = makeBox(label, fromNav ? "arriving" : "");
     const start = Date.now();
     const minWait = fromNav ? 180 : 560;
     let done = false;
@@ -142,7 +146,7 @@
     leaving = true;
     const lbl = pageLabel(raw);
     try { sessionStorage.setItem("ayyan-nav", lbl); } catch (err) {}
-    const box = makeBox(lbl, "from-bottom");
+    const box = makeBox(lbl, "from-bottom leaving");
     void box.offsetWidth;
     requestAnimationFrame(() => box.classList.add("in"));
     setTimeout(() => { location.href = url.href; }, 340);
