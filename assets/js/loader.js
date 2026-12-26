@@ -96,6 +96,14 @@
     return "Opening page...";
   };
 
+  const isReload = (() => {
+    try {
+      const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      if (nav) return nav.type === "reload";
+      return !!(performance.navigation && performance.navigation.type === 1);
+    } catch (e) { return false; }
+  })();
+
   let isFirstVisit = false;
   let fromNav = "";
   try {
@@ -107,11 +115,11 @@
     }
   } catch (e) {}
 
-  if (isFirstVisit || fromNav) {
-    const label = fromNav || "Getting things ready...";
+  if (isFirstVisit || fromNav || isReload) {
+    const label = fromNav || (isReload ? "Reloading..." : "Getting things ready...");
     const box = makeBox(label, fromNav ? "arriving" : "");
     const start = Date.now();
-    const minWait = fromNav ? 180 : 560;
+    const minWait = fromNav ? 180 : isReload ? 380 : 560;
     let done = false;
     const hide = () => {
       if (done) return;
