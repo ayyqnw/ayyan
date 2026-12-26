@@ -3,7 +3,7 @@
   const root = document.documentElement;
   const $ = (s, r = document) => r.querySelector(s);
 
-  /* ================= THEME (pull cord) ================= */
+  /* pull cord theme switch */
   const setTheme = (t) => {
     t === "dark" ? root.setAttribute("data-theme", "dark") : root.removeAttribute("data-theme");
     try { localStorage.setItem("theme", t); } catch (e) {}
@@ -81,7 +81,7 @@
   cord.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleTheme(innerWidth - 20, 90); spring(0, 40); } });
   draw(0, 0); sync();
 
-  /* ================= SMOOTH BACK TO TOP ================= */
+  /* back to top */
   let scrolling = false;
   const goTop = () => {
     if (scrolling) return;
@@ -100,7 +100,7 @@
   document.addEventListener("click", (e) => { if (e.target.closest("[data-top]")) goTop(); });
   addEventListener("wheel", () => { if (scrolling) { scrolling = false; root.style.scrollBehavior = ""; } }, { passive: true });
 
-  /* ================= SMOOTH WHEEL SCROLL (desktop; touch screens keep native scrolling) ================= */
+  /* smooth wheel scrolling on desktop */
   if (!matchMedia("(pointer: coarse)").matches) {
     let tgt = 0, cur = 0, raf = 0, lastT = 0;
     const maxY = () => Math.max(0, root.scrollHeight - innerHeight);
@@ -121,7 +121,7 @@
     }, { passive: false });
   }
 
-  /* ================= DINO (auto-playing, background) ================= */
+  /* footer dino canvas */
   const cv = document.createElement("canvas"); cv.className = "dino-bg"; cv.setAttribute("aria-hidden", "true");
   const foot = document.querySelector(".site-footer, footer"); if (foot) foot.prepend(cv);
   const ctx = cv.getContext("2d");
@@ -186,11 +186,11 @@
   };
   requestAnimationFrame(frame);
 
-  /* ================= page-attached layer: car, tow, boat, rocket scroll WITH the page ================= */
+  /* fx layer for page-attached elements */
   const fx = document.createElement("div"); fx.id = "fx"; fx.setAttribute("aria-hidden", "true"); document.body.appendChild(fx);
   const fitFx = () => { fx.style.height = Math.max(innerHeight, Math.ceil(document.body.getBoundingClientRect().bottom + scrollY)) + "px"; };
   fitFx(); addEventListener("resize", fitFx); addEventListener("load", fitFx); if (window.ResizeObserver) new ResizeObserver(fitFx).observe(document.body);
-  /* ================= ONE F1 CAR on top of buttons ================= */
+  /* button car animation */
   const wheel = (cx, cy, r) => `<g class="spin"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#1e2548"/><circle cx="${cx}" cy="${cy}" r="${r * 0.4}" fill="#f6c551"/><rect x="${cx - 0.7}" y="${cy - r + 1.5}" width="1.4" height="${r * 0.6}" fill="#f6c551"/></g>`;
   const car = document.createElement("div"); car.className = "f1"; car.setAttribute("aria-label", "Little F1 car. Drag me!");
   car.innerHTML = '<svg viewBox="0 0 100 36"><path class="flame" d="M12 22 Q-6 18 -26 24 Q-6 30 12 27Z" fill="#f0836a"/><path class="flame" d="M12 23 Q0 21 -12 24.5 Q0 28 12 26Z" fill="#fff3b0"/>' +
@@ -376,7 +376,7 @@
         try { await visit(my, b); } catch (er) { if (er === "gone" && !held && !dropping) { poof(carPos.x + car.offsetWidth / 2, carPos.y + car.offsetHeight / 2, 8); hide(); undip(); busyTow = false; } }
   }
 
-  /* ================= PLANE (rare): flies, may crash, pilot comes down with a parachute ================= */
+  /* plane and parachute sequence */
   const plane = document.createElement("div"); plane.className = "plane"; plane.setAttribute("aria-hidden", "true");
   plane.innerHTML = '<svg viewBox="0 0 96 42"><path d="M2 6 L14 9 L20 20 L6 20Z" fill="#f6c551" stroke="#1e2548" stroke-width="1.4" stroke-linejoin="round"/>' +
     '<path d="M10 21 Q13 12 32 12 H66 Q86 14 90 22 Q86 30 66 30 H32 Q13 30 10 21Z" fill="#f0836a" stroke="#1e2548" stroke-width="1.5"/>' +
@@ -390,7 +390,7 @@
   document.body.append(plane, chute);
   const smoke = (x, y) => { const s = document.createElement("div"); s.className = "smk"; s.style.left = x + scrollX + "px"; s.style.top = y + scrollY + "px"; fx.appendChild(s); setTimeout(() => s.remove(), 1400); };
   const free = (ms, fn) => new Promise((res, rej) => { const t0 = performance.now(); const f = (n) => { const p = Math.min(1, (n - t0) / ms); let r; try { r = fn(p); } catch (e) { return rej(e); } if (p < 1 && r !== "stop") requestAnimationFrame(f); else res(p); }; requestAnimationFrame(f); });
-  /* ---------- soft synthesized sounds (quiet; only after the first click/tap/key) ---------- */
+  /* audio synth (unlocks on first gesture) */
   let AC = null, nbuf = null;
   const unlock = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) {} };
   ["pointerdown", "pointerup", "mousedown", "keydown", "touchstart", "touchend", "click"].forEach((ev) => addEventListener(ev, unlock, { passive: true }));
@@ -441,7 +441,7 @@
     window.AyyanSound = { isMuted: () => muted, ctx: () => AC, unlock, out: () => (AC ? MGN() : null),
       toggle: () => { muted = !muted; try { localStorage.setItem("ayyan-mute", muted ? "1" : "0"); } catch (e) {} if (muted) stopV(); else unlock(); return muted; } }; }
 
-  /* ---------- explosion: fireball, shock ring, flying bits ---------- */
+  /* explosion effect */
   function boom(x, y, big = 1) {
     const mk = (c) => { const e = document.createElement("div"); e.className = c; e.style.left = x + scrollX + "px"; e.style.top = y + scrollY + "px"; return e; };
     const f = mk("fire"), r = mk("ring"), d = mk("deb"); f.style.scale = big; r.style.scale = big;
@@ -451,7 +451,7 @@
     poof(x, y, 12); snd.boom();
   }
 
-  /* ---------- pilot ejects, shoots up, parachute opens, floats down, walks off ---------- */
+  /* pilot parachute rescue */
   const amb = document.createElement("div"); amb.className = "amb"; amb.setAttribute("aria-hidden", "true");
   amb.innerHTML = '<svg viewBox="0 0 112 50"><rect class="l1" x="30" y="1" width="10" height="6" rx="1.5" fill="#f0455a"/><rect class="l2" x="50" y="1" width="10" height="6" rx="1.5" fill="#3b82f6"/><rect x="4" y="7" width="76" height="31" rx="4" fill="#fcf6e9" stroke="#1e2548" stroke-width="1.6"/><path d="M80 15 H98 L108 26 V38 H80Z" fill="#fcf6e9" stroke="#1e2548" stroke-width="1.6" stroke-linejoin="round"/><path d="M85 19 H96 L103 27 H85Z" fill="#c2d5e9" stroke="#1e2548" stroke-width="1.2"/><rect x="4" y="28" width="76" height="4" fill="#f0836a"/><path d="M36 12 h6 v5 h5 v6 h-5 v5 h-6 v-5 h-5 v-6 h5z" fill="#e5384f"/><circle cx="24" cy="39" r="7" fill="#1e2548"/><circle cx="24" cy="39" r="2.5" fill="#c2d5e9"/><circle cx="90" cy="39" r="7" fill="#1e2548"/><circle cx="90" cy="39" r="2.5" fill="#c2d5e9"/></svg>';
   document.body.appendChild(amb);
@@ -482,7 +482,7 @@
     await rescue(lx, Math.max(land, cy0), pw, dir); await wait(300); chute.classList.remove("landed", "pre");
   }
 
-  /* ---------- plane: shows up early, does a loop, then flies away OR dives into a button / the ground, pilot ejects ---------- */
+  /* plane flight path */
   async function planeRun() {
     react("plane");
     const W = innerWidth, H = innerHeight, w = plane.offsetWidth, h = plane.offsetHeight, crash = Math.random() < 0.6;
@@ -532,7 +532,7 @@
     if (pilot) await pilot;
   }
 
-  /* ---------- rocket: stands on a button, countdown shake, lifts off; either reaches space (sparkles + ding) or fails (spins, explodes) ---------- */
+  /* rocket launch */
   const rocket = document.createElement("div"); rocket.className = "rocket"; rocket.setAttribute("aria-hidden", "true");
   rocket.innerHTML = '<svg viewBox="0 0 28 78"><g class="rflame"><path d="M8 53 Q14 96 20 53Z" fill="#f0836a"/><path d="M11 53 Q14 80 17 53Z" fill="#fff3b0"/></g>' +
     '<path d="M5 36 L-3 55 L5 50Z" fill="#f6c551" stroke="#1e2548" stroke-width="1.3" stroke-linejoin="round"/><path d="M23 36 L31 55 L23 50Z" fill="#f6c551" stroke="#1e2548" stroke-width="1.3" stroke-linejoin="round"/>' +
@@ -569,7 +569,7 @@
     rocket.classList.remove("on", "lit"); b.classList.remove("b-dip");
   }
 
-  /* ================= BOAT (rare): sits on a button, water fills it, fishes swim, fisherman fishes ================= */
+  /* boat and water scene */
   const boat = document.createElement("div"); boat.className = "boat"; boat.setAttribute("aria-hidden", "true");
   boat.innerHTML = '<svg viewBox="0 0 96 50"><path d="M4 30 H92 Q86 44 72 44 H22 Q10 44 4 30Z" fill="#f0836a" stroke="#1e2548" stroke-width="1.6" stroke-linejoin="round"/><rect x="8" y="33" width="80" height="3" fill="#fcf6e9"/>' +
     '<g class="cap"><rect x="30" y="14" width="12" height="16" rx="3" fill="#2d4a93" stroke="#1e2548" stroke-width="1.3"/><circle class="hd" cx="36" cy="9" r="5" fill="#f6c551" stroke="#1e2548" stroke-width="1.3"/><path d="M26 4 H46 L44 8 H28Z" fill="#f6c551" stroke="#1e2548" stroke-width="1.2"/></g>' +
@@ -655,7 +655,7 @@
     if (cur) cur.classList.remove("b-dip"); water.remove(); if (jfs) jfs.forEach((j) => j.remove());
   }
 
-  /* ================= BIKE (rare): Bullet 350 drops on a button (heavy!), revs dhak-dhak, wheelie across, jumps off ================= */
+  /* bike animation */
   const bkWheel = (cx, cy, front) => {
     let sp = ""; for (let a = 0; a < 180; a += 36) sp += `<line x1="${cx - 10.2}" y1="${cy}" x2="${cx + 10.2}" y2="${cy}" transform="rotate(${a} ${cx} ${cy})"/>`;
     return `<circle cx="${cx}" cy="${cy}" r="12.4" fill="none" stroke="#1e2548" stroke-width="3.2"/><circle cx="${cx}" cy="${cy}" r="10.4" fill="none" stroke="#dfe6f2" stroke-width="1.1"/>` +
@@ -718,7 +718,7 @@
     bike.classList.remove("on", "rev"); bike.style.opacity = ""; wheelie(0); b.classList.remove("b-dip", "b-heavy", "b-thud");
   }
 
-  /* ================= HERO: a little pixel runner. Roams the buttons on screen, runs along the dino ground (jumping cacti), never disappears ================= */
+  /* pixel runner */
   var bub = null, htok = 0, hheld = false, hdrop = false, toyBusy = false, lastWorld = Date.now() - 15000;
   const hero = document.createElement("div"); hero.className = "pxhero"; hero.setAttribute("aria-hidden", "true");
   const HP = { c: "#e52521", k: "#3b2314", s: "#f6c9a0", h: "#2d4aa8", y: "#f6c551", w: "#fcf6e9" };
@@ -778,7 +778,7 @@
     bub.textContent = msg;
     if (/\b(theme|paint button|dark mode)\b/i.test(msg)) window.dispatchEvent(new Event("ayyan-theme-hint"));
     bub.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => bub.classList.remove("on"), 2600); };
-  /* ---------- Mario tour guide: hints about things the visitor has not tried yet ---------- */
+  /* quick hints for first-time visitors */
   (() => {
     const KEY = "ayyan-tour", root = document.documentElement;
     let seen = {};
@@ -1031,7 +1031,7 @@
       await wait(rnd(250, 700));
     }
   })();
-  /* ================= v22 toys: helicopter, UFO and Mario's turtle (run one at a time by the director) ================= */
+  /* extra toys */
   const mkToy = (cls, svg) => { const e = document.createElement("div"); e.className = "toy " + cls; e.setAttribute("aria-hidden", "true"); e.innerHTML = svg; fx.appendChild(e); return e; };
   const mkFx = (cls) => { const e = document.createElement("div"); e.className = cls; e.setAttribute("aria-hidden", "true"); fx.appendChild(e); return e; };
   const heli = mkToy("heli", '<svg viewBox="0 0 96 54"><g class="rot"><rect x="14" y="2" width="68" height="4" rx="2" fill="#1e2548"/></g><rect x="46" y="6" width="4" height="8" fill="#1e2548"/><path d="M66 22 L92 17 L92 27 L66 32 Z" fill="#f0836a" stroke="#1e2548" stroke-width="3" stroke-linejoin="round"/><ellipse cx="44" cy="27" rx="26" ry="15" fill="#f0836a" stroke="#1e2548" stroke-width="3"/><path class="hd" d="M26 22 Q30 13 44 13 L44 26 L24 26 Z" fill="#c2d5e9" stroke="#1e2548" stroke-width="2"/><circle class="spin" cx="92" cy="22" r="7" fill="none" stroke="#1e2548" stroke-width="2" stroke-dasharray="5 4"/><path d="M20 47 H68 M30 41 V47 M58 41 V47" stroke="#1e2548" stroke-width="3" stroke-linecap="round" fill="none"/></svg>');
@@ -1098,7 +1098,7 @@
   }
 
 
-  /* ================= PEOPLE TALK: pilot, driver, captain, rider and passengers speak over their own heads (like Mario) ================= */
+  /* character speech bubbles */
   const PROLE = { pilot: ["Pilot", "#c2d5e9"], driver: ["Driver", "#f6c551"], captain: ["Captain", "#f0836a"], rider: ["Rider", "#d3e2c5"], astro: ["Astronaut", "#c2d5e9"], p0: ["Ali", "#c2d5e9"], p1: ["Sara", "#f0b8cf"], p2: ["Bilal", "#d3e2c5"], drv: ["Driver", "#f6c551"] };
   const PL = {
     carDrive: ["Vroom! Nice road today!", "Beep beep! Please move!", "This button is a good road.", "I am late for chai!", "Wow, this car is fast!", "Who needs a map?"],
@@ -1161,7 +1161,7 @@
   }
   function pHush() { for (const k in pb) { pb[k].host = null; pb[k].e.classList.remove("on"); } }
 
-  /* ================= VAN (rare): drives onto a button, passengers jump out, chat, hop back in (one is late!) ================= */
+  /* van drop-off */
   const van = document.createElement("div"); van.className = "van"; van.setAttribute("aria-hidden", "true");
   van.innerHTML = '<svg viewBox="0 0 120 46"><path d="M6 12 Q6 7 11 7 H78 Q84 7 88 12 L100 20 Q112 22 114 28 V35 H6Z" fill="#fcf6e9" stroke="#1e2548" stroke-width="1.6" stroke-linejoin="round"/>' +
     '<rect x="6" y="27" width="108" height="5" fill="#f0836a"/><path d="M80 12 L91 21 H80Z" fill="#c2d5e9" stroke="#1e2548" stroke-width="1.2" stroke-linejoin="round"/>' +
@@ -1237,7 +1237,7 @@
     van.classList.remove("on"); pax.forEach((e) => { e.classList.remove("on", "walk"); e.style.opacity = ""; }); b.classList.remove("b-dip", "b-heavy", "b-thud"); pHush();
   }
 
-  /* ================= DIRECTOR: only ONE toy at a time, so they never pile up on each other ================= */
+  /* run one toy at a time */
   const acts = {
     car: carRun,
     plane: async () => { try { await planeRun(); } catch (e) { plane.classList.remove("on"); chute.classList.remove("on"); } },
