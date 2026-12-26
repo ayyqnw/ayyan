@@ -1,110 +1,182 @@
-/* Mobile menu: open and close the navigation */
-(() => {
-  const btn = document.querySelector(".menu-toggle");
-  const nav = document.querySelector(".site-nav");
-  if (!btn || !nav) return;
+document.documentElement.classList.add("js");
 
+const pageName = document.body.dataset.page;
+const menuBtn = document.querySelector(".menu-toggle");
+const nav = document.querySelector(".site-nav");
+
+if (pageName) {
+  document.querySelectorAll(`[data-nav="${pageName}"]`).forEach((link) => {
+    link.setAttribute("aria-current", "page");
+  });
+}
+
+document.querySelectorAll("[data-year]").forEach((el) => {
+  el.textContent = String(new Date().getFullYear());
+});
+
+if (menuBtn && nav) {
   const setMenu = (open) => {
     nav.classList.toggle("is-open", open);
-    btn.setAttribute("aria-expanded", String(open));
-    btn.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
   };
   const isOpen = () => nav.classList.contains("is-open");
 
-  btn.addEventListener("click", () => setMenu(!isOpen()));
-  nav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+  menuBtn.addEventListener("click", () => setMenu(!isOpen()));
+  nav.addEventListener("click", (e) => {
+    if (e.target.closest("a")) setMenu(false);
+  });
   document.addEventListener("click", (e) => {
-    if (isOpen() && !nav.contains(e.target) && !btn.contains(e.target)) setMenu(false);
+    if (isOpen() && !nav.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false);
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && isOpen()) { setMenu(false); btn.focus(); }
-  });
-  addEventListener("resize", () => { if (innerWidth > 860) setMenu(false); });
-})();
-
-/* Websites list on projects.html: shows the projects from list.js and jump links */
-(() => {
-  const box = document.getElementById("sites");
-  if (!box) return;
-  const jump = document.getElementById("sites-jump");
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const safe = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
-  const slug = (s, i) => "site-" + (String(s.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || i + 1);
-  const host = (u) => { try { return new URL(u).hostname; } catch (e) { return u; } };
-  const imgOk = (u) => (/^(https?:\/\/|uploads\/|assets\/)/i.test(u || "") ? u : "");
-  const shot = (s) => imgOk(s.image) || "https://s.wordpress.com/mshots/v1/" + encodeURIComponent(s.url) + "?w=1000&h=650";
-  const FALLBACK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="#c2d5e9"/><rect x="30" y="22" width="260" height="156" rx="8" fill="#fcf6e9" stroke="#1e2548" stroke-width="3"/><rect x="30" y="22" width="260" height="22" rx="8" fill="#1e2548"/><rect x="46" y="62" width="110" height="12" rx="3" fill="#1e2548"/><rect x="46" y="82" width="80" height="10" rx="3" fill="#1e2548" opacity=".4"/><rect x="46" y="108" width="50" height="18" rx="9" fill="#f0836a"/><rect x="176" y="60" width="98" height="70" rx="6" fill="#f6c551"/></svg>');
-  const fills = ["fill-yellow", "fill-sky", "fill-sage", "fill-coral"];
-  const list = window.AY_PROJECTS || [];
-
-  const card = (s, i) => {
-    const tags = String(s.tags || "").split(",").map((t) => t.trim()).filter(Boolean);
-    return `<article class="case" id="${slug(s, i)}"><figure class="polaroid"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(s.name)}"><img src="${esc(shot(s))}" alt="Home page of ${esc(s.name)}" width="1000" height="650" loading="lazy"></a><figcaption>${esc(host(s.url))}</figcaption></figure>
-    <div><span class="kicker">${String(i + 1).padStart(2, "0")}</span><h2>${esc(s.name)}</h2><p class="lead">${esc(s.description)}</p>
-    <div class="chips">${tags.map((t, k) => `<span class="chip ${fills[k % 4]}">${esc(t)}</span>`).join("")}</div>
-    <div class="btn-row"><a class="btn btn-coral" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Visit live site ↗</a></div></div></article>`;
-  };
-
-  const LIMIT = 3;
-  let expanded = false;
-
-  const soon = `<article class="case"><figure class="polaroid"><img src="${FALLBACK}" alt="" width="320" height="200"><figcaption>Open slot · Your turn</figcaption></figure>
-    <div><h2>Your project could be right here.</h2><p class="lead">Want a website, web app or shop that makes people stop and reach out? This space is waiting for your brand.</p>
-    <div class="btn-row"><a class="btn btn-coral" href="contact.html#note">Start your project →</a></div></div></article>`;
-
-  const hasMore = list.length > LIMIT;
-  const extraCount = list.length - LIMIT;
-  const moreBtnHtml = hasMore
-    ? `<div class="sites-more-wrap"><button type="button" class="btn btn-line" id="sites-toggle" aria-expanded="false">Show more (${extraCount} more) ↓</button></div>`
-    : "";
-
-  box.innerHTML = list.map(card).join("") + moreBtnHtml + soon;
-  const allProjectCards = [...box.querySelectorAll(".case")].slice(0, list.length);
-  const toggleBtn = document.getElementById("sites-toggle");
-
-  const applyFold = (open, animate) => {
-    expanded = open;
-    allProjectCards.forEach((el, i) => {
-      if (i < LIMIT) return;
-      el.hidden = !open;
-      if (open && animate) {
-        el.classList.remove("case-in"); void el.offsetWidth; el.classList.add("case-in");
-      }
-    });
-    if (toggleBtn) {
-      toggleBtn.setAttribute("aria-expanded", String(open));
-      toggleBtn.textContent = open ? "Show less ↑" : `Show more (${extraCount} more) ↓`;
+    if (e.key === "Escape" && isOpen()) {
+      setMenu(false);
+      menuBtn.focus();
     }
-  };
+  });
+  addEventListener("resize", () => {
+    if (innerWidth > 860) setMenu(false);
+  });
+}
 
-  if (hasMore) {
-    applyFold(false, false);
-    toggleBtn.addEventListener("click", () => {
-      const next = !expanded;
-      applyFold(next, next);
-      if (!next) {
-        const sec = document.getElementById("websites");
-        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+const revealItems = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in");
+        observer.unobserve(entry.target);
       }
     });
-  }
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+  revealItems.forEach((item) => observer.observe(item));
+} else {
+  revealItems.forEach((item) => item.classList.add("in"));
+}
 
-  box.querySelectorAll("img").forEach((im) => im.addEventListener("error", () => { im.src = FALLBACK; }, { once: true }));
-  jump.innerHTML = list.length > 1 ? "<b>Jump to</b>" + list.map((s, i) => `<a class="chip ${fills[i % 4]}" href="#${slug(s, i)}">${esc(s.name)}</a>`).join("") : "";
-  const first = location.hash && document.getElementById(location.hash.slice(1));
-  if (first && box.contains(first)) {
-    if (first.hidden && hasMore) applyFold(true, false);
-    setTimeout(() => first.scrollIntoView(), 50);
-  }
-
-  jump.addEventListener("click", (e) => {
-    const a = e.target.closest("a");
-    const t = a && document.getElementById(a.hash.slice(1));
-    if (!t) return;
-    e.preventDefault();
-    if (t.hidden && hasMore) applyFold(true, true);
-    t.scrollIntoView({ behavior: "smooth", block: "start" });
-    history.replaceState(null, "", a.hash);
-    t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash");
+const filterButtons = document.querySelectorAll("[data-filter]");
+const filterProjects = document.querySelectorAll("[data-group]");
+filterButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const group = button.dataset.filter;
+    filterButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    filterProjects.forEach((item) => {
+      item.hidden = group !== "all" && item.dataset.group !== group;
+    });
   });
-})();
+});
+
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+  }
+  return legacyCopy(text);
+}
+
+function legacyCopy(text) {
+  return new Promise((resolve, reject) => {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:-9999px;left:-9999px;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    try {
+      const ok = document.execCommand("copy");
+      ta.remove();
+      ok ? resolve() : reject(new Error("copy failed"));
+    } catch (err) {
+      ta.remove();
+      reject(err);
+    }
+  });
+}
+
+window.ayCopy = copyText;
+
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  let resetTimer = 0;
+  const original = button.textContent;
+  button.addEventListener("click", async () => {
+    const value = button.dataset.copy || "";
+    try {
+      await copyText(value);
+      button.textContent = "Copied ✓";
+      button.classList.remove("is-copied");
+      void button.offsetWidth;
+      button.classList.add("is-copied");
+    } catch (err) {
+      button.textContent = value;
+    }
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      button.textContent = original;
+      button.classList.remove("is-copied");
+    }, 2200);
+  });
+});
+
+function smoothScrollTo(target) {
+  const header = document.querySelector(".site-header");
+  const offset = header ? header.offsetHeight + 12 : 20;
+  const startY = window.scrollY;
+  const endY = Math.max(0, target.getBoundingClientRect().top + startY - offset);
+  const distance = endY - startY;
+  if (Math.abs(distance) < 4) return;
+
+  const duration = Math.min(720, Math.max(380, Math.abs(distance) * 0.45));
+  const t0 = performance.now();
+  const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+
+  function frame(now) {
+    const p = Math.min(1, (now - t0) / duration);
+    window.scrollTo(0, startY + distance * ease(p));
+    if (p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || a.hasAttribute("data-no-smooth")) return;
+  const hash = a.getAttribute("href");
+  if (!hash || hash === "#") return;
+  const target = document.getElementById(hash.slice(1));
+  if (!target) return;
+  e.preventDefault();
+  smoothScrollTo(target);
+  try { history.replaceState(null, "", hash); } catch (err) {}
+});
+
+function buildGmailLink(mailto) {
+  const [rawPath, rawQuery = ""] = mailto.slice(7).split("?");
+  const to = decodeURIComponent(rawPath || "contact@ayyan.dev");
+  const q = new URLSearchParams(rawQuery.replace(/\+/g, "%2B"));
+  const params = new URLSearchParams({ view: "cm", fs: "1", to });
+  const su = q.get("subject");
+  const body = q.get("body");
+  if (su) params.set("su", su);
+  if (body) params.set("body", body);
+  return "https://mail.google.com/mail/?" + params.toString();
+}
+
+window.ayMail = (url) => {
+  if (!url) return;
+  if (/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)) {
+    location.href = url;
+    return;
+  }
+  const link = buildGmailLink(url);
+  let tab = null;
+  try { tab = window.open(link, "_blank", "noopener"); } catch (err) {}
+  if (!tab) location.href = link;
+};
+
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest('a[href^="mailto:"]');
+  if (!a || e.defaultPrevented) return;
+  e.preventDefault();
+  window.ayMail(a.getAttribute("href"));
+});
