@@ -236,6 +236,7 @@ html[data-theme="dark"][data-skin="mono"] :is(.btn-coral, .btn-yellow, .pill, .n
 .wz-curbtn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .wz-curpanel { position: absolute; left: 0; top: calc(100% + 6px); z-index: 65; width: min(260px, 78vw); border: 2px solid var(--navy); border-radius: 12px; background: var(--paper, #fcf6e9); color: var(--navy); box-shadow: 0 12px 28px -10px rgba(30, 37, 72, .35); overflow: hidden; }
 .wz-curpanel[hidden] { display: none; }
+.wz-copanel { width: 100%; min-width: min(260px, 78vw); }
 .wz-cursearch { width: 100%; border: 0 !important; border-bottom: 2px solid var(--navy) !important; border-radius: 0 !important; padding: 10px 12px !important; background: var(--cream, #f3e8d4) !important; color: var(--navy) !important; font-size: 14px !important; font-weight: 600 !important; }
 .wz-cursearch:focus { outline: none !important; background: var(--paper, #fcf6e9) !important; }
 .wz-curlist { position: static; border: 0; border-radius: 0; box-shadow: none; max-height: 210px; }
