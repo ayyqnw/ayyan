@@ -177,8 +177,23 @@
       const el = $("#cpcode");
       if (el) el.textContent = `${cur[0]} ${S.pcode} ▾`;
     };
-    /* clickable + searchable country dropdown */
-    const cco = $("#cco"), ccol = $("#ccolist"), ccoarr = $("#ccoarr");
+    /* clickable + searchable country dropdown (button + panel with search bar) */
+    const cco = $("#cco"), ccoBtn = $("#ccobtn"), ccoPanel = $("#ccopanel"), ccoSearch = $("#ccosearch"), ccol = $("#ccolist");
+    const syncCountryBtn = () => {
+      if (cco) cco.value = S.country || "";
+      if (!ccoBtn) return;
+      const m = findCountry(S.country);
+      if (m) {
+        ccoBtn.textContent = `${m[0]} ${m[1]}`;
+        ccoBtn.classList.remove("is-empty");
+      } else if (S.country.trim()) {
+        ccoBtn.textContent = S.country;
+        ccoBtn.classList.remove("is-empty");
+      } else {
+        ccoBtn.textContent = "Select country";
+        ccoBtn.classList.add("is-empty");
+      }
+    };
     const drawCountries = (q) => {
       if (!ccol) return;
       const s = String(q || "").trim().toLowerCase();
@@ -193,10 +208,14 @@
         : '<li class="wz-empty">No match found</li>';
     };
     const setCOpen = (v) => {
-      if (!ccol || !cco) return;
-      ccol.hidden = !v;
-      cco.setAttribute("aria-expanded", String(v));
-      if (ccoarr) ccoarr.setAttribute("aria-expanded", String(v));
+      if (!ccoPanel || !ccoBtn) return;
+      ccoPanel.hidden = !v;
+      ccoBtn.setAttribute("aria-expanded", String(v));
+      if (v && ccoSearch) {
+        ccoSearch.value = "";
+        drawCountries("");
+        setTimeout(() => ccoSearch.focus({ preventScroll: true }), 10);
+      }
     };
     /* searchable currency dropdown */
     const ccurIn = $("#ccur"), ccurBtn = $("#ccurbtn"), ccurPanel = $("#ccurpanel"), ccurSearch = $("#ccursearch"), ccurList = $("#ccurlist");
@@ -238,7 +257,7 @@
     };
     const applyCountry = (name, isManual) => {
       S.country = name || "";
-      if (cco) cco.value = S.country;
+      syncCountryBtn();
       const matchedCur = curForCountry(S.country);
       if (matchedCur && (isManual || !userPickedCur)) {
         S.cur = matchedCur;
@@ -252,21 +271,15 @@
       paintBudget();
       save();
     };
-    if (cco && ccol) {
-      cco.addEventListener("focus", () => { drawCountries(cco.value); setCOpen(true); });
-      cco.addEventListener("click", () => { drawCountries(cco.value); setCOpen(true); });
-      cco.addEventListener("input", () => {
-        S.country = cco.value;
-        userPickedCountry = true;
-        drawCountries(cco.value);
-        setCOpen(true);
-      });
-      cco.addEventListener("keydown", (e) => { if (e.key === "Escape") setCOpen(false); });
-      ccoarr?.addEventListener("click", (e) => {
+    if (ccoBtn && ccoPanel && ccol) {
+      ccoBtn.addEventListener("click", (e) => {
         e.preventDefault(); e.stopPropagation();
-        const open = ccol.hidden;
-        if (open) { drawCountries(""); cco.focus(); }
-        setCOpen(open);
+        setCurOpen(false); setDOpen(false);
+        setCOpen(ccoPanel.hidden);
+      });
+      ccoSearch?.addEventListener("input", () => drawCountries(ccoSearch.value));
+      ccoSearch?.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { setCOpen(false); ccoBtn.focus(); }
       });
       ccol.addEventListener("click", (e) => {
         const li = e.target.closest("li[data-cn]"); if (!li) return;
@@ -314,8 +327,8 @@
       });
     }
     document.addEventListener("click", (e) => {
-      if (!e.target.closest(".wz-cbox:not(.wz-curbox)")) setCOpen(false);
-      if (!e.target.closest(".wz-curbox")) setCurOpen(false);
+      if (!e.target.closest(".wz-cobox")) setCOpen(false);
+      if (!e.target.closest(".wz-curbox:not(.wz-cobox)")) setCurOpen(false);
       if (!e.target.closest(".wz-dbox")) setDOpen(false);
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setCOpen(false); setCurOpen(false); setDOpen(false); hideReplyPop(); } });
@@ -350,6 +363,7 @@
       });
     });
     syncDial(false);
+    syncCountryBtn();
     syncCurBtn();
     const chipGroups = $$("[data-chip]", f);
     chipGroups.forEach((g) => {
@@ -449,7 +463,7 @@
       if (nextCountry || nextCur) saveGeo({ country: nextCountry, cur: nextCur, ts: Date.now() });
       if (!userPickedCountry && !S.country.trim() && nextCountry) {
         S.country = nextCountry;
-        if (cco) cco.value = S.country;
+        syncCountryBtn();
       }
       if (!userPickedCur && !S.cur && nextCur) {
         S.cur = nextCur;
@@ -462,7 +476,7 @@
       if (cached && cached.ts && Date.now() - cached.ts < GEO_TTL && (cached.country || cached.cur)) {
         if (!userPickedCountry && !S.country.trim() && cached.country) {
           S.country = cached.country;
-          if (cco) cco.value = S.country;
+          syncCountryBtn();
         }
         if (!userPickedCur && !S.cur && cached.cur) S.cur = cached.cur;
         syncCurBtn(); paintBudget(); save();
@@ -541,8 +555,8 @@
     /* navigation */
     const warn = (m) => {
       if (m === "Please choose the best way to reply.") { openReplyPop(() => go(1, true)); }
-      else if (m === "Please choose your country and currency to continue.") { openLocPop("Country & currency", m, cco || ccurBtn); }
-      else if (m === "Please select your country to continue.") { openLocPop("Select your country", m, cco); }
+      else if (m === "Please choose your country and currency to continue.") { openLocPop("Country & currency", m, ccoBtn || ccurBtn); }
+      else if (m === "Please select your country to continue.") { openLocPop("Select your country", m, ccoBtn); }
       else if (m === "Please select your currency to continue.") { openLocPop("Select your currency", m, ccurBtn); }
       st.textContent = m; st.style.color = "#b3402a";
     };
@@ -646,6 +660,8 @@
       $("#cbud").value = "";
       $("#csplit").dataset.ids = "";
       syncDial();
+      syncCountryBtn();
+      syncCurBtn();
       save();
       paintItems(); paintChips(); paintBudget();
     };
