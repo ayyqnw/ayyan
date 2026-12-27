@@ -4,11 +4,38 @@ const pageName = document.body.dataset.page;
 const menuBtn = document.querySelector(".menu-toggle");
 const nav = document.querySelector(".site-nav");
 
+function normPath(p) {
+  let out = String(p || "/").replace(/\\/g, "/");
+  out = out.replace(/\/index\.html$/i, "/");
+  out = out.replace(/\.html$/i, "");
+  if (out.length > 1) out = out.replace(/\/+$/, "");
+  return out || "/";
+}
+
+const herePath = normPath(location.pathname);
+
+function isSamePageLink(a) {
+  if (!a) return false;
+  const href = a.getAttribute("href");
+  if (!href || /^(mailto:|tel:|javascript:)/i.test(href)) return false;
+  if (href.startsWith("#")) return false;
+  let url;
+  try { url = new URL(a.href, location.href); } catch (err) { return false; }
+  if (url.origin !== location.origin) return false;
+  if (normPath(url.pathname) !== herePath) return false;
+  if (url.hash && url.hash !== "#") return false;
+  return true;
+}
+
 if (pageName) {
   document.querySelectorAll(`[data-nav="${pageName}"]`).forEach((link) => {
     link.setAttribute("aria-current", "page");
   });
 }
+
+document.querySelectorAll(".site-header .site-nav a, .site-header .brand").forEach((link) => {
+  if (isSamePageLink(link)) link.setAttribute("aria-current", "page");
+});
 
 document.querySelectorAll("[data-year]").forEach((el) => {
   el.textContent = String(new Date().getFullYear());
@@ -24,7 +51,10 @@ if (menuBtn && nav) {
 
   menuBtn.addEventListener("click", () => setMenu(!isOpen()));
   nav.addEventListener("click", (e) => {
-    if (e.target.closest("a")) setMenu(false);
+    const a = e.target.closest("a");
+    if (!a) return;
+    if (isSamePageLink(a)) e.preventDefault();
+    setMenu(false);
   });
   document.addEventListener("click", (e) => {
     if (isOpen() && !nav.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false);
@@ -39,6 +69,12 @@ if (menuBtn && nav) {
     if (innerWidth > 860) setMenu(false);
   });
 }
+
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest(".site-header .site-nav a, .site-header .brand");
+  if (!a || e.defaultPrevented) return;
+  if (isSamePageLink(a)) e.preventDefault();
+});
 
 const revealItems = document.querySelectorAll(".reveal");
 if ("IntersectionObserver" in window) {

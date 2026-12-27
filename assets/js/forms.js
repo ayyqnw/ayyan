@@ -20,33 +20,49 @@
       { id: "fix", ico: "🛠️", t: "Fix or improve", d: "Something I already have", u: "problems", def: 3 },
       { id: "other", ico: "✨", t: "Something else", d: "Tell me in the details step", u: "items", def: 1 },
     ];
+    const GEO_KEY = "ayyan-geo";
+    const GEO_TTL = 24 * 60 * 60 * 1000;
     const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } })();
-    const TZ_COUNTRY = [
-      [/Karachi/i, "Pakistan"], [/Dubai/i, "United Arab Emirates"], [/Riyadh/i, "Saudi Arabia"],
-      [/London/i, "United Kingdom"], [/Toronto|Vancouver|Montreal|Edmonton|Winnipeg/i, "Canada"],
-      [/New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Honolulu/i, "United States"],
-      [/Kolkata|Calcutta/i, "India"], [/Sydney|Melbourne|Brisbane|Perth|Adelaide/i, "Australia"],
-      [/Berlin/i, "Germany"], [/Paris/i, "France"], [/Istanbul/i, "Turkey"],
-      [/Qatar/i, "Qatar"], [/Kuwait/i, "Kuwait"], [/Muscat/i, "Oman"], [/Bahrain/i, "Bahrain"],
-      [/Kuala_Lumpur/i, "Malaysia"], [/Singapore/i, "Singapore"], [/Rome/i, "Italy"],
-      [/Madrid/i, "Spain"], [/Amsterdam/i, "Netherlands"], [/Zurich/i, "Switzerland"],
-      [/Stockholm/i, "Sweden"], [/Oslo/i, "Norway"], [/Copenhagen/i, "Denmark"],
-      [/Dublin/i, "Ireland"], [/Auckland/i, "New Zealand"], [/Tokyo/i, "Japan"],
-      [/Seoul/i, "South Korea"], [/Shanghai|Beijing/i, "China"], [/Dhaka/i, "Bangladesh"],
-      [/Cairo/i, "Egypt"], [/Johannesburg/i, "South Africa"], [/Sao_Paulo/i, "Brazil"],
-      [/Mexico_City/i, "Mexico"], [/Jakarta/i, "Indonesia"], [/Manila/i, "Philippines"],
+    const TZ_ISO = [
+      [/Karachi/i, "PK"], [/Dubai/i, "AE"], [/Riyadh/i, "SA"],
+      [/London/i, "GB"], [/Toronto|Vancouver|Montreal|Edmonton|Winnipeg|Halifax|Regina/i, "CA"],
+      [/New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Honolulu|Detroit|Indiana/i, "US"],
+      [/Kolkata|Calcutta/i, "IN"], [/Sydney|Melbourne|Brisbane|Perth|Adelaide|Hobart|Darwin/i, "AU"],
+      [/Berlin|Munich/i, "DE"], [/Paris/i, "FR"], [/Istanbul/i, "TR"],
+      [/Qatar/i, "QA"], [/Kuwait/i, "KW"], [/Muscat/i, "OM"], [/Bahrain/i, "BH"],
+      [/Kuala_Lumpur/i, "MY"], [/Singapore/i, "SG"], [/Rome/i, "IT"],
+      [/Madrid/i, "ES"], [/Amsterdam/i, "NL"], [/Zurich/i, "CH"],
+      [/Stockholm/i, "SE"], [/Oslo/i, "NO"], [/Copenhagen/i, "DK"],
+      [/Dublin/i, "IE"], [/Auckland/i, "NZ"], [/Tokyo/i, "JP"],
+      [/Seoul/i, "KR"], [/Shanghai|Beijing|Chongqing|Urumqi/i, "CN"], [/Dhaka/i, "BD"],
+      [/Cairo/i, "EG"], [/Johannesburg/i, "ZA"], [/Sao_Paulo|Manaus|Fortaleza/i, "BR"],
+      [/Mexico_City|Monterrey|Tijuana/i, "MX"], [/Jakarta|Makassar|Jayapura/i, "ID"], [/Manila/i, "PH"],
     ];
-    const LANG_COUNTRY = { PK: "Pakistan", AE: "United Arab Emirates", SA: "Saudi Arabia", GB: "United Kingdom", US: "United States", CA: "Canada", IN: "India", AU: "Australia", DE: "Germany", FR: "France", TR: "Turkey", QA: "Qatar", KW: "Kuwait", OM: "Oman", BH: "Bahrain", MY: "Malaysia", SG: "Singapore", IT: "Italy", ES: "Spain", NL: "Netherlands", CH: "Switzerland", SE: "Sweden", NO: "Norway", DK: "Denmark", IE: "Ireland", NZ: "New Zealand", JP: "Japan", KR: "South Korea", CN: "China", BD: "Bangladesh", EG: "Egypt", ZA: "South Africa", BR: "Brazil", MX: "Mexico", ID: "Indonesia", PH: "Philippines" };
-    const detectCountry = () => {
-      for (const [re, name] of TZ_COUNTRY) if (re.test(tz)) return name;
-      const reg = ((navigator.language || "").split("-")[1] || "").toUpperCase();
-      return LANG_COUNTRY[reg] || "Pakistan";
+    const readGeo = () => {
+      try {
+        const g = JSON.parse(localStorage.getItem(GEO_KEY));
+        return g && typeof g === "object" ? g : null;
+      } catch (e) { return null; }
     };
-    const DEF_COUNTRY = detectCountry();
-    const DEF_CUR = DEF_COUNTRY === "Pakistan" ? "PKR" : DEF_COUNTRY === "United Kingdom" ? "GBP" : DEF_COUNTRY === "United Arab Emirates" ? "AED" : DEF_COUNTRY === "Saudi Arabia" ? "SAR" : /Germany|France|Italy|Spain|Netherlands|Ireland/.test(DEF_COUNTRY) ? "EUR" : "USD";
-    const blank = () => ({ name: "", email: "", pcode: "", phone: "", country: DEF_COUNTRY, city: "", reply: "", items: {}, which: "", cur: DEF_CUR, bud: "", unsure: false, flex: "", pay: "", dl: "", dlu: "weeks", nohurry: false, start: "", matter: "", details: "", link: "", content: "", dom: "" });
+    const saveGeo = (patch) => {
+      try {
+        const prev = readGeo() || {};
+        localStorage.setItem(GEO_KEY, JSON.stringify(Object.assign(prev, patch)));
+      } catch (e) {}
+    };
+    const tzToIso = () => {
+      for (const [re, iso] of TZ_ISO) if (re.test(tz)) return iso;
+      return "";
+    };
+    const blank = () => ({ name: "", email: "", pcode: "", phone: "", country: "", city: "", reply: "", items: {}, which: "", cur: "", bud: "", unsure: false, flex: "", pay: "", dl: "", dlu: "weeks", nohurry: false, start: "", matter: "", details: "", link: "", content: "", dom: "" });
     let S = blank(), step = 0;
     try { const d = JSON.parse(localStorage.getItem(DRAFT)); if (d && d.v === 1) { S = Object.assign(blank(), d.s); step = Math.max(0, Math.min(d.step || 0, 5)); } } catch (e) {}
+    let userPickedCountry = false, userPickedCur = false;
+    const savedGeo = readGeo();
+    if (savedGeo) {
+      if (savedGeo.manualCountry) { userPickedCountry = true; if (!S.country && savedGeo.country) S.country = savedGeo.country; }
+      if (savedGeo.manualCur) { userPickedCur = true; if (!S.cur && savedGeo.cur) S.cur = savedGeo.cur; }
+    }
     const save = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ v: 1, s: S, step })); } catch (e) {} };
     const num = (v) => { const n = parseFloat(String(v).replace(/,/g, "")); return isFinite(n) && n > 0 ? n : 0; };
     const fmt = (n) => new Intl.NumberFormat("en-US").format(n);
@@ -112,27 +128,47 @@
     }
 
     const COUNTRIES = [
-      ["🇵🇰", "Pakistan", "+92"], ["🇦🇪", "United Arab Emirates", "+971"], ["🇸🇦", "Saudi Arabia", "+966"],
-      ["🇬🇧", "United Kingdom", "+44"], ["🇺🇸", "United States", "+1"], ["🇨🇦", "Canada", "+1"],
-      ["🇮🇳", "India", "+91"], ["🇦🇺", "Australia", "+61"], ["🇩🇪", "Germany", "+49"],
-      ["🇫🇷", "France", "+33"], ["🇹🇷", "Turkey", "+90"], ["🇶🇦", "Qatar", "+974"],
-      ["🇰🇼", "Kuwait", "+965"], ["🇴🇲", "Oman", "+968"], ["🇧🇭", "Bahrain", "+973"],
-      ["🇲🇾", "Malaysia", "+60"], ["🇸🇬", "Singapore", "+65"], ["🇮🇹", "Italy", "+39"],
-      ["🇪🇸", "Spain", "+34"], ["🇳🇱", "Netherlands", "+31"], ["🇨🇭", "Switzerland", "+41"],
-      ["🇸🇪", "Sweden", "+46"], ["🇳🇴", "Norway", "+47"], ["🇩🇰", "Denmark", "+45"],
-      ["🇮🇪", "Ireland", "+353"], ["🇳🇿", "New Zealand", "+64"], ["🇯🇵", "Japan", "+81"],
-      ["🇰🇷", "South Korea", "+82"], ["🇨🇳", "China", "+86"], ["🇧🇩", "Bangladesh", "+880"],
-      ["🇪🇬", "Egypt", "+20"], ["🇿🇦", "South Africa", "+27"], ["🇧🇷", "Brazil", "+55"],
-      ["🇲🇽", "Mexico", "+52"], ["🇮🇩", "Indonesia", "+62"], ["🇵🇭", "Philippines", "+63"],
+      ["🇵🇰", "Pakistan", "+92", "PK", "PKR"], ["🇦🇪", "United Arab Emirates", "+971", "AE", "AED"], ["🇸🇦", "Saudi Arabia", "+966", "SA", "SAR"],
+      ["🇬🇧", "United Kingdom", "+44", "GB", "GBP"], ["🇺🇸", "United States", "+1", "US", "USD"], ["🇨🇦", "Canada", "+1", "CA", "CAD"],
+      ["🇮🇳", "India", "+91", "IN", "INR"], ["🇦🇺", "Australia", "+61", "AU", "AUD"], ["🇩🇪", "Germany", "+49", "DE", "EUR"],
+      ["🇫🇷", "France", "+33", "FR", "EUR"], ["🇹🇷", "Turkey", "+90", "TR", "TRY"], ["🇶🇦", "Qatar", "+974", "QA", "QAR"],
+      ["🇰🇼", "Kuwait", "+965", "KW", "KWD"], ["🇴🇲", "Oman", "+968", "OM", "OMR"], ["🇧🇭", "Bahrain", "+973", "BH", "BHD"],
+      ["🇲🇾", "Malaysia", "+60", "MY", "MYR"], ["🇸🇬", "Singapore", "+65", "SG", "SGD"], ["🇮🇹", "Italy", "+39", "IT", "EUR"],
+      ["🇪🇸", "Spain", "+34", "ES", "EUR"], ["🇳🇱", "Netherlands", "+31", "NL", "EUR"], ["🇨🇭", "Switzerland", "+41", "CH", "CHF"],
+      ["🇸🇪", "Sweden", "+46", "SE", "SEK"], ["🇳🇴", "Norway", "+47", "NO", "NOK"], ["🇩🇰", "Denmark", "+45", "DK", "DKK"],
+      ["🇮🇪", "Ireland", "+353", "IE", "EUR"], ["🇳🇿", "New Zealand", "+64", "NZ", "NZD"], ["🇯🇵", "Japan", "+81", "JP", "JPY"],
+      ["🇰🇷", "South Korea", "+82", "KR", "KRW"], ["🇨🇳", "China", "+86", "CN", "CNY"], ["🇧🇩", "Bangladesh", "+880", "BD", "BDT"],
+      ["🇪🇬", "Egypt", "+20", "EG", "EGP"], ["🇿🇦", "South Africa", "+27", "ZA", "ZAR"], ["🇧🇷", "Brazil", "+55", "BR", "BRL"],
+      ["🇲🇽", "Mexico", "+52", "MX", "MXN"], ["🇮🇩", "Indonesia", "+62", "ID", "IDR"], ["🇵🇭", "Philippines", "+63", "PH", "PHP"],
     ];
+    /* code -> [symbol, name, approxRatePerUSD] */
+    const CURRENCIES = {
+      PKR: ["Rs", "Pakistani Rupee", 278], USD: ["$", "US Dollar", 1], GBP: ["£", "British Pound", 0.79],
+      EUR: ["€", "Euro", 0.92], AED: ["AED", "UAE Dirham", 3.67], SAR: ["SAR", "Saudi Riyal", 3.75],
+      INR: ["₹", "Indian Rupee", 84], CAD: ["CA$", "Canadian Dollar", 1.38], AUD: ["A$", "Australian Dollar", 1.52],
+      TRY: ["₺", "Turkish Lira", 34], QAR: ["QAR", "Qatari Riyal", 3.64], KWD: ["KD", "Kuwaiti Dinar", 0.31],
+      OMR: ["OMR", "Omani Rial", 0.38], BHD: ["BD", "Bahraini Dinar", 0.38], MYR: ["RM", "Malaysian Ringgit", 4.4],
+      SGD: ["S$", "Singapore Dollar", 1.34], CHF: ["CHF", "Swiss Franc", 0.88], SEK: ["kr", "Swedish Krona", 10.6],
+      NOK: ["kr", "Norwegian Krone", 10.9], DKK: ["kr", "Danish Krone", 6.85], NZD: ["NZ$", "New Zealand Dollar", 1.66],
+      JPY: ["¥", "Japanese Yen", 150], KRW: ["₩", "South Korean Won", 1370], CNY: ["¥", "Chinese Yuan", 7.15],
+      BDT: ["৳", "Bangladeshi Taka", 119], EGP: ["E£", "Egyptian Pound", 49], ZAR: ["R", "South African Rand", 18],
+      BRL: ["R$", "Brazilian Real", 5.6], MXN: ["MX$", "Mexican Peso", 19.8], IDR: ["Rp", "Indonesian Rupiah", 15700],
+      PHP: ["₱", "Philippine Peso", 57],
+    };
     const ALIAS = { pk: "pakistan", uae: "united arab emirates", dubai: "united arab emirates", ksa: "saudi arabia", saudi: "saudi arabia", uk: "united kingdom", england: "united kingdom", britain: "united kingdom", usa: "united states", us: "united states", america: "united states", turkiye: "turkey" };
     const findCountry = (country) => {
       const k = String(country || "").trim().toLowerCase();
+      if (!k) return null;
       const name = ALIAS[k] || k;
-      return COUNTRIES.find((c) => c[1].toLowerCase() === name) || null;
+      return COUNTRIES.find((c) => c[1].toLowerCase() === name || c[3].toLowerCase() === name) || null;
+    };
+    const findByIso = (iso) => {
+      const k = String(iso || "").trim().toUpperCase();
+      return k ? (COUNTRIES.find((c) => c[3] === k) || null) : null;
     };
     const findByCode = (code) => COUNTRIES.find((c) => c[2] === code) || COUNTRIES[0];
     const dialFor = (country) => { const f = findCountry(country); return f ? f[2] : ""; };
+    const curForCountry = (country) => { const m = findCountry(country); return m ? m[4] : ""; };
     const syncDial = (forceFromCountry) => {
       const matched = findCountry(S.country);
       if (forceFromCountry && matched) S.pcode = matched[2];
@@ -146,7 +182,12 @@
     const drawCountries = (q) => {
       if (!ccol) return;
       const s = String(q || "").trim().toLowerCase();
-      const list = s ? COUNTRIES.filter(([f, n, c]) => n.toLowerCase().includes(s) || c.includes(s) || (ALIAS[s] && n.toLowerCase() === ALIAS[s])) : COUNTRIES;
+      const list = s ? COUNTRIES.filter(([fl, n, dial, iso, cur]) => {
+        const ci = CURRENCIES[cur];
+        return n.toLowerCase().includes(s) || dial.includes(s) || iso.toLowerCase() === s ||
+          cur.toLowerCase().includes(s) || (ci && ci[0].toLowerCase().includes(s)) ||
+          (ALIAS[s] && n.toLowerCase() === ALIAS[s]);
+      }) : COUNTRIES;
       ccol.innerHTML = list.length
         ? list.map(([fl, n, c]) => `<li role="option" data-cn="${esc(n)}" aria-selected="${S.country.toLowerCase() === n.toLowerCase()}"><span>${fl} ${esc(n)}</span><small>${esc(c)}</small></li>`).join("")
         : '<li class="wz-empty">No match found</li>';
@@ -157,10 +198,69 @@
       cco.setAttribute("aria-expanded", String(v));
       if (ccoarr) ccoarr.setAttribute("aria-expanded", String(v));
     };
+    /* searchable currency dropdown */
+    const ccurIn = $("#ccur"), ccurBtn = $("#ccurbtn"), ccurPanel = $("#ccurpanel"), ccurSearch = $("#ccursearch"), ccurList = $("#ccurlist");
+    const drawCurrencies = (q) => {
+      if (!ccurList) return;
+      const s = String(q || "").trim().toLowerCase();
+      const keys = Object.keys(CURRENCIES).filter((code) => {
+        if (!s) return true;
+        const [sym, name] = CURRENCIES[code];
+        return code.toLowerCase().includes(s) || name.toLowerCase().includes(s) || sym.toLowerCase().includes(s);
+      });
+      ccurList.innerHTML = keys.length
+        ? keys.map((code) => {
+            const [sym, name] = CURRENCIES[code];
+            return `<li role="option" data-cur="${esc(code)}" aria-selected="${S.cur === code}"><span><b>${esc(code)}</b> <small>${esc(name)}</small></span><small>${esc(sym)}</small></li>`;
+          }).join("")
+        : '<li class="wz-empty">No match found</li>';
+    };
+    const setCurOpen = (v) => {
+      if (!ccurPanel || !ccurBtn) return;
+      ccurPanel.hidden = !v;
+      ccurBtn.setAttribute("aria-expanded", String(v));
+      if (v && ccurSearch) {
+        ccurSearch.value = "";
+        drawCurrencies("");
+        setTimeout(() => ccurSearch.focus({ preventScroll: true }), 10);
+      }
+    };
+    const syncCurBtn = () => {
+      if (ccurIn) ccurIn.value = S.cur || "";
+      if (!ccurBtn) return;
+      if (S.cur && CURRENCIES[S.cur]) {
+        ccurBtn.textContent = S.cur;
+        ccurBtn.classList.remove("is-empty");
+      } else {
+        ccurBtn.textContent = "Select";
+        ccurBtn.classList.add("is-empty");
+      }
+    };
+    const applyCountry = (name, isManual) => {
+      S.country = name || "";
+      if (cco) cco.value = S.country;
+      const matchedCur = curForCountry(S.country);
+      if (matchedCur && (isManual || !userPickedCur)) {
+        S.cur = matchedCur;
+      }
+      if (isManual) {
+        userPickedCountry = true;
+        saveGeo({ country: S.country, cur: S.cur, manualCountry: true, manualCur: userPickedCur, ts: Date.now() });
+        syncDial(true);
+      }
+      syncCurBtn();
+      paintBudget();
+      save();
+    };
     if (cco && ccol) {
       cco.addEventListener("focus", () => { drawCountries(cco.value); setCOpen(true); });
       cco.addEventListener("click", () => { drawCountries(cco.value); setCOpen(true); });
-      cco.addEventListener("input", () => { drawCountries(cco.value); setCOpen(true); });
+      cco.addEventListener("input", () => {
+        S.country = cco.value;
+        userPickedCountry = true;
+        drawCountries(cco.value);
+        setCOpen(true);
+      });
       cco.addEventListener("keydown", (e) => { if (e.key === "Escape") setCOpen(false); });
       ccoarr?.addEventListener("click", (e) => {
         e.preventDefault(); e.stopPropagation();
@@ -170,7 +270,26 @@
       });
       ccol.addEventListener("click", (e) => {
         const li = e.target.closest("li[data-cn]"); if (!li) return;
-        S.country = li.dataset.cn; cco.value = S.country; syncDial(true); save(); setCOpen(false);
+        applyCountry(li.dataset.cn, true);
+        setCOpen(false);
+      });
+    }
+    if (ccurBtn && ccurPanel && ccurList) {
+      ccurBtn.addEventListener("click", (e) => {
+        e.preventDefault(); e.stopPropagation();
+        setCOpen(false); setDOpen(false);
+        setCurOpen(ccurPanel.hidden);
+      });
+      ccurSearch?.addEventListener("input", () => drawCurrencies(ccurSearch.value));
+      ccurSearch?.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { setCurOpen(false); ccurBtn.focus(); }
+      });
+      ccurList.addEventListener("click", (e) => {
+        const li = e.target.closest("li[data-cur]"); if (!li) return;
+        S.cur = li.dataset.cur;
+        userPickedCur = true;
+        saveGeo({ cur: S.cur, manualCur: true, ts: Date.now() });
+        syncCurBtn(); paintBudget(); save(); setCurOpen(false);
       });
     }
     /* clickable phone dial-code picker (flag + code, changeable anytime) */
@@ -184,7 +303,7 @@
       dlist.innerHTML = COUNTRIES.map(([fl, n, c]) => `<li role="option" data-code="${esc(c)}" data-flag="${fl}"><span>${fl} ${esc(n)}</span><small>${esc(c)}</small></li>`).join("");
       dbtn.addEventListener("click", (e) => {
         e.preventDefault(); e.stopPropagation();
-        setCOpen(false);
+        setCOpen(false); setCurOpen(false);
         setDOpen(dlist.hidden);
       });
       dlist.addEventListener("click", (e) => {
@@ -195,24 +314,55 @@
       });
     }
     document.addEventListener("click", (e) => {
-      if (!e.target.closest(".wz-cbox")) setCOpen(false);
+      if (!e.target.closest(".wz-cbox:not(.wz-curbox)")) setCOpen(false);
+      if (!e.target.closest(".wz-curbox")) setCurOpen(false);
       if (!e.target.closest(".wz-dbox")) setDOpen(false);
     });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setCOpen(false); setDOpen(false); hideReplyPop(); } });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setCOpen(false); setCurOpen(false); setDOpen(false); hideReplyPop(); } });
     /* inputs & chips */
     $$("[data-k]", f).forEach((el) => {
       el.value = S[el.dataset.k] ?? "";
-      el.addEventListener("input", () => { S[el.dataset.k] = el.value; if (el.dataset.k === "country") syncDial(true); save(); });
-      el.addEventListener("change", () => { S[el.dataset.k] = el.value; if (el.dataset.k === "country") syncDial(true); save(); });
+      el.addEventListener("input", () => {
+        S[el.dataset.k] = el.value;
+        if (el.dataset.k === "country") {
+          const matched = findCountry(el.value);
+          if (matched) {
+            userPickedCountry = true;
+            if (!userPickedCur) S.cur = matched[4];
+            syncDial(true); syncCurBtn(); paintBudget();
+            saveGeo({ country: matched[1], cur: S.cur, manualCountry: true, manualCur: userPickedCur, ts: Date.now() });
+          }
+        }
+        save();
+      });
+      el.addEventListener("change", () => {
+        S[el.dataset.k] = el.value;
+        if (el.dataset.k === "country") {
+          const matched = findCountry(el.value);
+          if (matched) {
+            userPickedCountry = true;
+            if (!userPickedCur) S.cur = matched[4];
+            syncDial(true); syncCurBtn(); paintBudget();
+            saveGeo({ country: matched[1], cur: S.cur, manualCountry: true, manualCur: userPickedCur, ts: Date.now() });
+          }
+        }
+        save();
+      });
     });
     syncDial(false);
+    syncCurBtn();
     const chipGroups = $$("[data-chip]", f);
     chipGroups.forEach((g) => {
       const k = g.dataset.chip;
       g.addEventListener("click", (e) => {
         const b = e.target.closest("button"); if (!b) return;
         const v = b.dataset.v;
-        if (k === "quick") { S.bud = v; S.unsure = false; $("#cbud").value = fmt(num(v)); paintBudget(); save(); return; }
+        if (k === "quick") {
+          S.bud = v; S.unsure = false;
+          const bi = $("#cbud");
+          bi.value = bi.type === "number" ? String(num(v)) : fmt(num(v));
+          paintBudget(); save(); return;
+        }
         S[k] = S[k] === v ? "" : v; paintChips(); save();
       });
     });
@@ -223,15 +373,48 @@
     $("#cnohurry").addEventListener("click", () => { S.nohurry = !S.nohurry; if (S.nohurry) { S.dl = ""; $("#cdl").value = ""; } paintChips(); save(); });
 
     /* budget */
-    const QUICK = { PKR: [20000, 50000, 100000, 250000, 500000], USD: [100, 300, 700, 1500, 3000], GBP: [100, 250, 600, 1200, 2500], EUR: [100, 300, 700, 1400, 2800], AED: [400, 1000, 2500, 5000, 10000], SAR: [400, 1000, 2500, 5000, 10000] };
+    const QUICK = {
+      PKR: [20000, 50000, 100000, 250000, 500000],
+      USD: [300, 750, 1500, 3000, 5000],
+      GBP: [250, 600, 1200, 2500, 4000],
+      EUR: [300, 700, 1400, 2800, 5000],
+      AED: [1000, 2500, 5000, 10000, 20000],
+      SAR: [1000, 2500, 5000, 10000, 20000],
+      INR: [10000, 25000, 50000, 100000, 250000],
+      CAD: [400, 1000, 2000, 4000, 7000],
+      AUD: [400, 1000, 2000, 4000, 7000],
+    };
+    const QUICK_PRE = { USD: "$", GBP: "£", EUR: "€" };
+    const cleanRound = (n) => {
+      if (n < 500) return Math.max(50, Math.round(n / 50) * 50);
+      if (n < 2000) return Math.round(n / 100) * 100;
+      if (n < 10000) return Math.round(n / 500) * 500;
+      if (n < 100000) return Math.round(n / 1000) * 1000;
+      return Math.round(n / 5000) * 5000;
+    };
+    const tiersFor = (cur) => {
+      if (!cur) return [];
+      if (QUICK[cur]) return QUICK[cur];
+      const rate = (CURRENCIES[cur] && CURRENCIES[cur][2]) || 1;
+      return QUICK.USD.map((usd) => cleanRound(usd * rate));
+    };
     function paintBudget() {
-      const cur = S.cur; $("#ccur").value = cur;
-      const list = QUICK[cur] || QUICK.USD;
-      $("#cquick").innerHTML = list.map((n, i) => `<button type="button" data-v="${n}" aria-pressed="${num(S.bud) === n}">${fmt(n)}${i === list.length - 1 ? "+" : ""}</button>`).join("");
+      const cur = S.cur || "";
+      syncCurBtn();
+      const qBox = $("#cquick");
+      const list = tiersFor(cur);
+      if (!cur || !list.length) {
+        qBox.hidden = true;
+        qBox.innerHTML = "";
+      } else {
+        const pre = QUICK_PRE[cur] || "";
+        qBox.hidden = false;
+        qBox.innerHTML = list.map((n, i) => `<button type="button" data-v="${n}" aria-pressed="${num(S.bud) === n}">${pre}${fmt(n)}${i === list.length - 1 ? "+" : ""}</button>`).join("");
+      }
       $("#cunsure").setAttribute("aria-pressed", String(S.unsure));
       $("#cbud").disabled = S.unsure;
       const n = num(S.bud);
-      $("#cbudsay").textContent = S.unsure ? "No problem. We can talk about the price together." : n ? `${fmt(n)} ${cur} in total` : "";
+      $("#cbudsay").textContent = S.unsure ? "No problem. We can talk about the price together." : n ? (cur ? `${fmt(n)} ${cur} in total` : `${fmt(n)} in total`) : "";
       const sp = $("#csplit"), ids = Object.keys(S.items);
       if (!ids.length) { sp.dataset.ids = ""; sp.innerHTML = "<p class=\"wz-help\" style=\"margin:0\">Choose what you need in step 2, then you can split the money here.</p>"; return; }
       if (sp.dataset.ids !== ids.join(",")) {
@@ -239,10 +422,9 @@
         sp.innerHTML = ids.map((id) => { const it = itemById(id); return `<div><label for="sp-${id}">${it.ico} ${it.t} (${S.items[id].n} ${it.u})</label><input id="sp-${id}" data-sp="${id}" type="text" inputmode="numeric" placeholder="optional" value="${esc(S.items[id].b || "")}"></div>`; }).join("") + "<p class=\"wz-say\" id=\"csum\"></p>";
       }
       let tot = 0; ids.forEach((id) => { tot += num(S.items[id].b); });
-      const sm = $("#csum"); if (sm) sm.textContent = tot ? `Split so far: ${fmt(tot)} ${cur}` + (n && tot > n ? " (more than your total, please check it)" : "") : "";
+      const sm = $("#csum"); if (sm) sm.textContent = tot ? `Split so far: ${fmt(tot)}${cur ? " " + cur : ""}` + (n && tot > n ? " (more than your total, please check it)" : "") : "";
     }
     $("#csplit").addEventListener("input", (e) => { const i = e.target.closest("[data-sp]"); if (!i || !S.items[i.dataset.sp]) return; S.items[i.dataset.sp].b = i.value; save(); paintBudget(); });
-    $("#ccur").addEventListener("change", (e) => { S.cur = e.target.value; paintBudget(); save(); });
     $("#cbud").addEventListener("input", (e) => {
       const raw = e.target.value.replace(/[^\d.]/g, ""); S.bud = raw; S.unsure = false;
       const n = num(raw); e.target.value = n ? fmt(n) + (raw.endsWith(".") ? "." : "") : raw;
@@ -251,9 +433,91 @@
     $("#cunsure").addEventListener("click", () => { S.unsure = !S.unsure; if (S.unsure) { S.bud = ""; $("#cbud").value = ""; } paintBudget(); save(); });
     $("#cbud").value = num(S.bud) ? fmt(num(S.bud)) : "";
 
-    /* subtle custom popup when "Best way to reply" is not selected */
-    let replyPop = null, replyPopAfter = null;
-    const hideReplyPop = () => { if (replyPop) replyPop.classList.remove("on"); };
+    /* silent auto country & currency detection (localStorage -> IP cascade -> timezone -> empty) */
+    const fetchJsonTimeout = (url, ms = 2500) => {
+      const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : 0;
+      return fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+        .finally(() => { if (timer) clearTimeout(timer); });
+    };
+    const applyDetected = (iso, apiCur) => {
+      const matched = findByIso(iso);
+      const nextCountry = matched ? matched[1] : "";
+      const nextCur = (apiCur && CURRENCIES[String(apiCur).toUpperCase()]) ? String(apiCur).toUpperCase() : (matched ? matched[4] : "");
+      if (nextCountry || nextCur) saveGeo({ country: nextCountry, cur: nextCur, ts: Date.now() });
+      if (!userPickedCountry && !S.country.trim() && nextCountry) {
+        S.country = nextCountry;
+        if (cco) cco.value = S.country;
+      }
+      if (!userPickedCur && !S.cur && nextCur) {
+        S.cur = nextCur;
+      }
+      syncCurBtn(); paintBudget(); save();
+    };
+    const runGeoDetect = async () => {
+      if (userPickedCountry && userPickedCur) return;
+      const cached = readGeo();
+      if (cached && cached.ts && Date.now() - cached.ts < GEO_TTL && (cached.country || cached.cur)) {
+        if (!userPickedCountry && !S.country.trim() && cached.country) {
+          S.country = cached.country;
+          if (cco) cco.value = S.country;
+        }
+        if (!userPickedCur && !S.cur && cached.cur) S.cur = cached.cur;
+        syncCurBtn(); paintBudget(); save();
+        return;
+      }
+      let iso = "", apiCur = "";
+      const r1 = await fetchJsonTimeout("https://ipwho.is/", 2500);
+      if (r1 && r1.success !== false && r1.country_code) {
+        iso = r1.country_code;
+        apiCur = r1.currency && r1.currency.code ? r1.currency.code : "";
+      }
+      if (!iso) {
+        const r2 = await fetchJsonTimeout("https://get.geojs.io/v1/ip/geo.json", 2500);
+        if (r2 && r2.country_code) iso = r2.country_code;
+      }
+      if (!iso) {
+        const r3 = await fetchJsonTimeout("https://api.country.is/", 2500);
+        if (r3 && r3.country) iso = r3.country;
+      }
+      if (!iso) iso = tzToIso();
+      if (iso || apiCur) applyDetected(iso, apiCur);
+    };
+
+    /* reuse existing reply modal style for reply + step-aware country/currency warnings */
+    let replyPop = null, replyPopAfter = null, locPop = null, locPopFocus = null;
+    const hideReplyPop = () => {
+      if (replyPop) replyPop.classList.remove("on");
+      if (locPop) locPop.classList.remove("on");
+    };
+    const openLocPop = (title, msg, focusEl) => {
+      if (!locPop) {
+        locPop = document.createElement("div");
+        locPop.className = "wz-pop-bg";
+        locPop.setAttribute("role", "dialog");
+        locPop.setAttribute("aria-modal", "true");
+        locPop.innerHTML = `<div class="wz-pop"><button type="button" class="wz-pop-x" aria-label="Close">×</button><h4></h4><p></p><div class="wz-pop-btns"><button type="button" data-loc-go>Select now</button></div></div>`;
+        document.body.appendChild(locPop);
+        const closeAndFocus = () => {
+          locPop.classList.remove("on");
+          const el = locPopFocus; locPopFocus = null;
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            setTimeout(() => el.focus({ preventScroll: true }), 220);
+          }
+        };
+        locPop.addEventListener("click", (e) => {
+          if (e.target === locPop || e.target.closest(".wz-pop-x") || e.target.closest("[data-loc-go]")) closeAndFocus();
+        });
+      }
+      locPop.setAttribute("aria-label", title);
+      locPop.querySelector("h4").textContent = title;
+      locPop.querySelector("p").textContent = msg;
+      locPopFocus = focusEl || null;
+      locPop.classList.add("on");
+    };
     const openReplyPop = (onPick) => {
       if (!replyPop) {
         replyPop = document.createElement("div");
@@ -277,17 +541,38 @@
     /* navigation */
     const warn = (m) => {
       if (m === "Please choose the best way to reply.") { openReplyPop(() => go(1, true)); }
+      else if (m === "Please choose your country and currency to continue.") { openLocPop("Country & currency", m, cco || ccurBtn); }
+      else if (m === "Please select your country to continue.") { openLocPop("Select your country", m, cco); }
+      else if (m === "Please select your currency to continue.") { openLocPop("Select your currency", m, ccurBtn); }
       st.textContent = m; st.style.color = "#b3402a";
     };
-    const clr = () => { st.textContent = ""; st.style.color = ""; };
+    const clr = () => {
+      if (isLocked()) return showLock();
+      st.textContent = ""; st.style.color = "";
+    };
+    const checkLocOnStep = (i) => {
+      const box = steps[i]; if (!box) return "";
+      const hasCountry = !!box.querySelector("#cco");
+      const hasCur = !!box.querySelector("#ccur");
+      const missCountry = hasCountry && !S.country.trim();
+      const missCur = hasCur && !S.cur;
+      if (missCountry && missCur) return "Please choose your country and currency to continue.";
+      if (missCountry) return "Please select your country to continue.";
+      if (missCur) return "Please select your currency to continue.";
+      return "";
+    };
     function check(i) {
       if (i === 0) {
         if (S.name.trim().length < 2) return "Please write your name.";
         if (!/^\S+@\S+\.\S+$/.test(S.email.trim())) return "Please write a correct email.";
+        const lm = checkLocOnStep(0); if (lm) return lm;
         if (!S.reply) return "Please choose the best way to reply.";
       }
       if (i === 1 && !Object.keys(S.items).length) return "Please choose at least one thing you need.";
-      if (i === 2 && !num(S.bud) && !S.unsure) return "Please write your budget, or choose \"Not sure yet\".";
+      if (i === 2) {
+        const lm = checkLocOnStep(2); if (lm) return lm;
+        if (!num(S.bud) && !S.unsure) return "Please write your budget, or choose \"Not sure yet\".";
+      }
       return "";
     }
     function go(i, force, quiet) {
@@ -392,7 +677,8 @@
     };
     const RATE_KEY = "ayyan-sub-t";
     const RATE_MAX = 2;
-    const RATE_WIN = 60 * 60 * 1000;
+    const RATE_WIN = 24 * 60 * 60 * 1000;
+    const LIMIT_MSG = "Submission limit reached to prevent spam and flooding. Please try again later.";
     const getRecentSubs = () => {
       const now = Date.now();
       try {
@@ -407,11 +693,15 @@
         localStorage.setItem(RATE_KEY, JSON.stringify(arr));
       } catch (e) {}
     };
-    const waitMins = () => {
-      const arr = getRecentSubs();
-      if (arr.length < RATE_MAX) return 0;
-      const oldest = Math.min(...arr);
-      return Math.max(1, Math.ceil((RATE_WIN - (Date.now() - oldest)) / 60000));
+    const isLocked = () => getRecentSubs().length >= RATE_MAX;
+    const showLock = () => {
+      if (sendBtn) sendBtn.disabled = true;
+      st.textContent = LIMIT_MSG;
+      st.style.color = "#b3402a";
+    };
+    const syncLockUI = () => {
+      if (isLocked()) showLock();
+      else if (sendBtn) sendBtn.disabled = false;
     };
 
     const copyHandler = async (e) => {
@@ -434,10 +724,8 @@
       const hp = $("#cs");
       if (hp && hp.value.trim()) return;
       for (let k = 0; k < 3; k++) { const m = check(k); if (m) { go(k, true); return warn(m); } }
-      const mins = waitMins();
-      if (mins > 0) {
-        const msg = `You've already sent 2 enquiries in the last hour. Please wait about ${mins} min before sending another one, or email contact@ayyan.dev directly.`;
-        warn(msg);
+      if (isLocked()) {
+        showLock();
         return;
       }
       clr();
@@ -480,7 +768,8 @@
         warn((err && err.message) ? `Couldn't send your enquiry: ${err.message}` : "Couldn't send your enquiry right now. Please copy it or send via email instead.");
         showFallback();
       } finally {
-        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = origLabel; }
+        if (sendBtn) { sendBtn.textContent = origLabel; }
+        syncLockUI();
       }
     });
     $("#ccopymsg")?.addEventListener("click", copyHandler);
@@ -496,6 +785,6 @@
       $("#wdone").hidden = true; $("#wmain").hidden = false; go(0, true);
     });
 
-    paintItems(); paintChips(); paintBudget(); go(step, true, true);
+    paintItems(); paintChips(); paintBudget(); syncLockUI(); go(step, true, true); runGeoDetect();
   }
 })();

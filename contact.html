@@ -21,7 +21,7 @@
 <meta property="og:url" content="https://ayyan.dev/contact"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=42">
-<link rel="stylesheet" href="assets/css/fun.css?v=33"><link rel="stylesheet" href="assets/css/mario.css?v=29"><link rel="stylesheet" href="assets/css/more.css?v=37"></head>
+<link rel="stylesheet" href="assets/css/fun.css?v=33"><link rel="stylesheet" href="assets/css/mario.css?v=29"><link rel="stylesheet" href="assets/css/more.css?v=38"></head>
 <body data-page="contact">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="header-inner">
@@ -116,7 +116,17 @@
       <section class="wz-step">
         <h3>Your budget</h3><p class="wz-help">Tell me how much you can spend. It helps me suggest the right plan.</p>
         <div class="wz-money wz-big">
-          <div class="form-row" style="margin:0"><label for="ccur">Currency</label><select id="ccur"><option>PKR</option><option>USD</option><option>GBP</option><option>EUR</option><option>AED</option><option>SAR</option></select></div>
+          <div class="form-row" style="margin:0">
+            <label for="ccurbtn">Currency</label>
+            <div class="wz-cbox wz-curbox">
+              <input type="hidden" id="ccur" value="">
+              <button type="button" class="wz-curbtn" id="ccurbtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ccurpanel">Select</button>
+              <div class="wz-curpanel" id="ccurpanel" hidden>
+                <input type="text" class="wz-cursearch" id="ccursearch" placeholder="Search code or symbol..." autocomplete="off" aria-label="Search currency">
+                <ul class="wz-clist wz-curlist" id="ccurlist" role="listbox"></ul>
+              </div>
+            </div>
+          </div>
           <div class="form-row" style="margin:0"><label for="cbud">Total budget</label><input id="cbud" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div>
         </div>
         <p class="wz-say" id="cbudsay"></p>
@@ -198,10 +208,10 @@
 </main>
 <footer class="site-footer"></footer>
 <script src="assets/js/footer.js?v=4"></script>
-<script src="assets/js/site.js?v=37" defer></script>
+<script src="assets/js/site.js?v=38" defer></script>
 <script src="assets/js/modal.js?v=34" defer></script>
 <script src="assets/js/extras.js?v=7" defer></script>
-<script src="assets/js/forms.js?v=54" defer></script>
+<script src="assets/js/forms.js?v=55" defer></script>
 <script src="assets/js/fun.js?v=47" defer></script><script src="assets/js/mario.js?v=27" defer></script><script src="assets/js/themes.js?v=31" defer></script>
 </body>
 </html>
