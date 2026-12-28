@@ -18,8 +18,11 @@
     const el = document.createElement("article");
     el.className = "case" + (animate ? " case-in" : "");
     el.id = slug(s, i);
+    const reviewHtml = s.review
+      ? `<blockquote class="case-review"><span class="mdl-review-label">What the client says</span><p>“${esc(s.review)}”</p>${s.client ? `<cite>— ${esc(s.client)}</cite>` : ""}</blockquote>`
+      : "";
     el.innerHTML = `<figure class="polaroid"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(s.name)}"><img src="${esc(shot(s))}" alt="Home page of ${esc(s.name)}" width="1000" height="650" loading="lazy"></a><figcaption>${esc(host(s.url))}</figcaption></figure>
-    <div><span class="kicker">${String(i + 1).padStart(2, "0")}</span><h2>${esc(s.name)}</h2><p class="lead">${esc(s.description)}</p>
+    <div><span class="kicker">${String(i + 1).padStart(2, "0")}</span><h2>${esc(s.name)}</h2><p class="lead">${esc(s.description)}</p>${reviewHtml}
     <div class="chips">${tags.map((t, k) => `<span class="chip ${fills[k % 4]}">${esc(t)}</span>`).join("")}</div>
     <div class="btn-row"><a class="btn btn-coral" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Visit live site ↗</a></div></div>`;
     const im = el.querySelector("img");

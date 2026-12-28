@@ -50,7 +50,7 @@
     <div class="footer-col"><h4>Explore</h4>${links(SITE.explore)}</div>
     <div class="footer-col"><h4>Say hello</h4><a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a><a href="contact.html#note">Start a project</a><a href="contact.html">${esc(SITE.location)}</a></div>
   </div>
-  <div class="footer-bottom"><span>© ${new Date().getFullYear()} ${esc(SITE.name)} · ${esc(SITE.domain)}</span><span>${esc(SITE.credit)}</span><button class="top-link" type="button" data-top data-back="Take me up ↑"><span>Back to top ↑</span></button></div>
+  <div class="footer-bottom"><span>© ${Math.max(2027, new Date().getFullYear())} ${esc(SITE.name)} · ${esc(SITE.domain)}</span><span>${esc(SITE.credit)}</span><button class="top-link" type="button" data-top data-back="Take me up ↑"><span>Back to top ↑</span></button></div>
 </div>`;
 })();
 

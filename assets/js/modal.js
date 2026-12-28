@@ -80,10 +80,15 @@
     const title = el.querySelector("h3,h2")?.textContent.trim() || "";
     const tags = [...el.querySelectorAll(".tags span")].map((s) => `<span class="chip fill-yellow">${esc(s.textContent)}</span>`).join("");
     const live = el.dataset.url ? `<a class="btn btn-coral" href="${esc(el.dataset.url)}" target="_blank" rel="noopener noreferrer">Visit live site ↗</a>` : "";
+    const reviewHtml = el.dataset.review
+      ? `<blockquote class="mdl-review"><span class="mdl-review-label">What the client says</span><p>“${esc(el.dataset.review)}”</p>${el.dataset.client ? `<cite>— ${esc(el.dataset.client)}</cite>` : ""}</blockquote>`
+      : "";
     return { c: ["blue", "coral", "sage", "yellow"].find((x) => el.classList.contains(x)) || "yellow",
       h: `<span class="eyebrow">${esc(el.querySelector(".eyebrow")?.textContent || "Project")}</span><h2 id="mdl-title">${esc(title)}</h2>`,
       b: [el.querySelector(".note-photo") ? `<div class="mdl-pic">${el.querySelector(".note-photo").innerHTML}</div>` : "",
-          `<p class="lead">${esc(el.querySelector("p")?.textContent || "")}</p>`, tags ? `<div class="chips">${tags}</div>` : "",
+          `<p class="lead">${esc(el.querySelector("p")?.textContent || "")}</p>`,
+          reviewHtml,
+          tags ? `<div class="chips">${tags}</div>` : "",
           `<div class="btn-row">${live}<a class="btn btn-line" href="projects.html">See all projects →</a></div>`] };
   }
 

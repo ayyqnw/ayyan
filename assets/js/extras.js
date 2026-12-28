@@ -101,6 +101,8 @@
         const el = document.createElement("article");
         el.className = "note has-photo " + cols[i % 4];
         el.dataset.url = s.url;
+        if (s.review) el.dataset.review = s.review;
+        if (s.client) el.dataset.client = s.client;
         el.innerHTML = `<div class="note-photo"><img src="${esc(img(s))}" alt="Home page of ${esc(s.name)}" width="1000" height="650" loading="lazy" draggable="false"></div><span class="eyebrow">Website</span><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p><div class="tags">${String(s.tags || "").split(",").map((t) => t.trim()).filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join("")}</div>`;
         el.querySelector("img").addEventListener("error", (e) => { e.target.src = FALLBACK; }, { once: true });
         frag.appendChild(el);

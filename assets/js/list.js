@@ -8,13 +8,17 @@ window.AY_PROJECTS = [
     url: "https://aslamtailor.com",
     image: "",
     tags: "HTML, CSS, JavaScript",
-    description: "A website for Aslam Tailoring & Suiting Center, a gents tailor shop in Daska."
+    description: "A website for Aslam Tailoring & Suiting Center, a gents tailor shop in Daska.",
+    client: "Aslam Tailor, Daska",
+    review: "Ayyan understood what our shop needed from the start. Customers now check our rates and fabrics online and message us straight on WhatsApp without calling again and again."
   },
   {
     name: "AB-Pak",
     url: "https://abpak.gt.tc",
     image: "",
     tags: "HTML, CSS, JavaScript",
-    description: "A website for AB Pak, a gents tailor shop in Daska."
+    description: "A website for AB Pak, a gents tailor shop in Daska.",
+    client: "AB Pak, Daska",
+    review: "Clean design, loads quickly on phones, and he fixed every small change we asked for without making it complicated. Really easy to work with."
   }
 ];
